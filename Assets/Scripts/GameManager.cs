@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace tmkoc.temp
+namespace tmkoc.robotrescue
 {
     public class GameManager : MonoBehaviour
     {
