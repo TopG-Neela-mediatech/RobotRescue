@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 
 
-namespace tmkoc.temp
+namespace tmkoc.robotrescue
 {
     public class StoryController : MonoBehaviour
     {
@@ -58,10 +58,10 @@ namespace tmkoc.temp
                 var slide = storyData.slides[_slideIndex];              
                 storyUI?.ShowSlide(slide);
                 storyAnimator?.AnimateSlideIn(slide.transitionIn);
-                float dur = 3f;//GameManager.Instance.SoundManager.PlayIntroSlide(_slideIndex);
+                float dur = GameManager.Instance.SoundManager.PlayIntroSlide(_slideIndex);
                 if (dur < 2)
                 {
-                    dur = 3;
+                    dur = Mathf.Max(3f, slide.displayDuration);
                 }
                 yield return new WaitForSeconds(dur+0.5f);
                 if (_isSkipped) break;

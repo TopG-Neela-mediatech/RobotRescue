@@ -1341,7 +1341,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5129652925181254845}
-  - component: {fileID: 2982949185662218945}
   m_Layer: 5
   m_Name: WinLose
   m_TagString: Untagged
@@ -1370,31 +1369,3 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2982949185662218945
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9107302861920808497}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 66b29fdc8e1cf114ab642fd25e836701, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  winChrachterImage: {fileID: 340745489462420389}
-  loseChrachterImage: {fileID: 2733576555818044008}
-  winPanel: {fileID: 3308511736688944995}
-  losePanel: {fileID: 9208327022345452724}
-  retryButton: {fileID: 4188338367141879875}
-  nextButton: {fileID: 3791293598004435343}
-  homeButtons:
-  - {fileID: 1472240854193065873}
-  - {fileID: 6203780799117840935}
-  winRaysT: {fileID: 2142489775532940139}
-  loseRaysT: {fileID: 2218805690966024122}
-  onScreenAnchoredPos: {x: 0, y: 0}
-  slideInDuration: 0.9
-  slideOutDuration: 0.5
-  slideInEase: 26
-  slideOutEase: 26

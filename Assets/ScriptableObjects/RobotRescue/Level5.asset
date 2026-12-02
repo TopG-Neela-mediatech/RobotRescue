@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 828f09550d1c07242991ecd19af654dc, type: 3}
+  m_Name: Level5
+  m_EditorClassIdentifier: 
+  requiredParts: 01000000030000000200000004000000
+  requireOrder: 1
+  beltMode: 1
+  beltItems: 02000000040000000600000001000000080000000300000005000000
+  beltSpeed: 85
+  itemSpacing: 250
+  reverses: 1
+  runDuration: 7
+  warningDuration: 2.2
+  pauseDuration: 0.8
+  hasShutter: 1
+  shutterOpenDuration: 3.4
+  shutterClosedDuration: 2.4
+  craneStartOffset: 150
+  pickupTolerance: 78
+  timeLimit: 240
+  lives: 3
+  introFocus: 5
