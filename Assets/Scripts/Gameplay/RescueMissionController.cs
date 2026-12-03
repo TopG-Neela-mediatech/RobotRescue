@@ -14,6 +14,8 @@ namespace tmkoc.robotrescue
         [SerializeField] private TutorialController tutorial;
         [SerializeField] private RescueSequence rescue;
         [SerializeField] private LivesController lives;
+        [Tooltip("Shared white pill holding the lives and the timer.")]
+        [SerializeField] private GameObject timerLivesPanel;
 
         private Coroutine flowRoutine;
         private bool levelActive;
@@ -51,6 +53,8 @@ namespace tmkoc.robotrescue
             repairManager.Setup(data, catalog);
             crane.Setup(data, CraneStartWorldX(data));
             lives.ResetLives(data);
+            if (timerLivesPanel != null) timerLivesPanel.SetActive(data.TimeLimit > 0f || data.Lives > 0);
+            GameManager.Instance.LevelManager.ShowTimerFull();
 
             // Wait for the level to start (it is delayed while the story plays); handles either Start order.
             if (levelManager.HasLevelStarted)
@@ -129,7 +133,7 @@ namespace tmkoc.robotrescue
         private IEnumerator CompleteRoutine()
         {
             GameManager.Instance.LevelManager.StopTimer();
-            lives.Hide();
+            if (timerLivesPanel != null) timerLivesPanel.SetActive(false);
             crane.SetInputEnabled(false);
             tutorial.StopAll();
             conveyor.StopBelt();

@@ -37,7 +37,7 @@ namespace tmkoc.robotrescue.EditorTools
             { PanelFrame, new Vector4(70, 70, 70, 70) },
         };
 
-        private static readonly Color Ink = new Color32(28, 50, 110, 255);
+        private static readonly Color Ink = new Color32(0x00, 0x84, 0xF0, 255); // UI text colour (Playschool 0084F0)
         private static TMP_FontAsset font;
 
         [MenuItem("Tools/Robot Rescue/Build Scene")]
@@ -167,23 +167,24 @@ namespace tmkoc.robotrescue.EditorTools
             {
                 // Level 1: Learn the magnetic grab - stationary tray, one axle. Tutorial: no timer, no lives.
                 new LevelSpec { required = new[] { PartType.Axle }, belt = BeltMode.Stationary,
-                    items = new[] { PartType.WoodCube, PartType.Axle, PartType.PlasticBall }, tolerance = 95f, focus = IntroFocus.Magnet },
+                    items = new[] { PartType.WoodCube, PartType.Axle, PartType.PlasticBall }, tolerance = 95f, focus = IntroFocus.Magnet,
+                    time = 30f, lives = 0 }, // easy: 30 s (tutorial keeps no lives so discovering wood/plastic costs nothing)
                 // Level 2: Catch a moving target - axle + gear in either order.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Gear }, belt = BeltMode.Moving, speed = 95f, spacing = 300f,
                     items = new[] { PartType.Axle, PartType.WoodCube, PartType.Gear, PartType.PlasticCap }, tolerance = 80f, focus = IntroFocus.MovingBelt,
-                    time = 120f, lives = 3 },
+                    time = 30f, lives = 3 }, // easy: 30 s
                 // Level 3: Repair order - axle, bracket, gear; washer goes to the spare tray.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear }, ordered = true, belt = BeltMode.Moving, speed = 95f, spacing = 270f,
                     items = new[] { PartType.Axle, PartType.PlasticBall, PartType.Gear, PartType.Washer, PartType.Bracket, PartType.WoodCube }, tolerance = 78f, focus = IntroFocus.RepairOrder,
-                    time = 150f, lives = 3 },
+                    time = 59f, lives = 3 }, // hard: 1 min, shown as 00:59
                 // Level 4: Find the open window - repair order through a timed shutter.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear }, ordered = true, belt = BeltMode.Moving, speed = 95f, spacing = 270f, shutter = true,
                     items = new[] { PartType.Axle, PartType.WoodCube, PartType.Bracket, PartType.PlasticCap, PartType.Gear, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Shutter,
-                    time = 180f, lives = 3 },
+                    time = 59f, lives = 3 }, // hard
                 // Level 5: The reversing conveyor - four parts, shutter and periodic reversal.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear, PartType.Bolt }, ordered = true, belt = BeltMode.Moving, speed = 85f, spacing = 250f, shutter = true, reverses = true,
                     items = new[] { PartType.Gear, PartType.Bolt, PartType.WoodCube, PartType.Axle, PartType.PlasticCap, PartType.Bracket, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Reversal,
-                    time = 240f, lives = 3 },
+                    time = 59f, lives = 3 }, // hard
             };
             var levels = new LevelData[specs.Length];
             for (int i = 0; i < specs.Length; i++)
@@ -287,7 +288,7 @@ namespace tmkoc.robotrescue.EditorTools
             public RectTransform starParent; public Image starTemplate;
             public CanvasGroup medalPanel; public RectTransform medal, medalRays, medalTitleRoot; public TextMeshProUGUI medalTitle;
             // hud
-            public Button backButton, hintButton; public TextMeshProUGUI timerText, livesText; public RectTransform livesPill;
+            public Button backButton, hintButton; public TextMeshProUGUI timerText, livesText; public RectTransform livesPill; public GameObject timerLivesPanel;
             public RectTransform hand;
             // scripts
             public GameManager gameManager; public LevelManager levelManager; public SoundManager soundManager;
@@ -331,7 +332,7 @@ namespace tmkoc.robotrescue.EditorTools
         {
             RectTransform workshop = Node("Workshop", r.playArea);
 
-            RectTransform tray = Node("SpareTray", workshop, new Vector2(-800, -462), new Vector2(240, 150));
+            RectTransform tray = Node("SpareTray", workshop, new Vector2(290, -462), new Vector2(240, 150));
             Img("TrayImage", tray, S(Reused + "SpareTray.png"), Vector2.zero, new Vector2(240, 150));
             r.spareTray = tray.gameObject;
             r.spareContent = Node("Content", tray, new Vector2(0, 12), new Vector2(200, 80));
@@ -341,20 +342,20 @@ namespace tmkoc.robotrescue.EditorTools
             spareLayout.childControlWidth = spareLayout.childControlHeight = false;
             spareLayout.childForceExpandWidth = spareLayout.childForceExpandHeight = false;
 
-            RectTransform ledge = Node("RobotLedge", workshop, new Vector2(580, 245), new Vector2(340, 142));
+            RectTransform ledge = Node("RobotLedge", workshop, new Vector2(590, 175), new Vector2(340, 142));
             Img("Ledge", ledge, S(Gen + "rock_ledge.png"), Vector2.zero, new Vector2(340, 142));
             r.robotSpot = Node("RobotSpot", ledge, new Vector2(0, 45), new Vector2(10, 10));
             Image robot = Img("Robot", r.robotSpot, S(Reused + "StrandedRobot.png"), Vector2.zero, new Vector2(200, 160));
             robot.rectTransform.pivot = new Vector2(0.5f, 0.02f);
             r.robot = robot.rectTransform;
 
-            r.ledgeStop = Node("LedgeStop", workshop, new Vector2(590, -40), new Vector2(10, 10));
+            r.ledgeStop = Node("LedgeStop", workshop, new Vector2(600, -100), new Vector2(10, 10));
         }
 
         private static void BuildRepairPanel(Refs r)
         {
             // The panel hugs its slots (1-4 parts) instead of leaving an empty pill.
-            Image panel = Sliced("RepairPanel", r.playArea, S(PanelFrame), new Vector2(690, 40), new Vector2(300, 150), 2f);
+            Image panel = Sliced("RepairPanel", r.playArea, S(PanelFrame), new Vector2(690, 5), new Vector2(300, 150), 2f);
             panel.color = new Color(1f, 1f, 1f, 0.95f);
             r.repairGroup = panel.gameObject.AddComponent<CanvasGroup>();
             r.stepsParent = panel.rectTransform;
@@ -371,8 +372,7 @@ namespace tmkoc.robotrescue.EditorTools
             RepairStepSlot slot = slotBg.gameObject.AddComponent<RepairStepSlot>();
             Image icon = Img("Icon", slotBg.rectTransform, null, new Vector2(0, 5), new Vector2(78, 78));
             Image badge = Img("NumberBadge", slotBg.rectTransform, S(NewUI + "Circle.png"), new Vector2(-40, 40), new Vector2(36, 36));
-            badge.color = new Color32(36, 112, 224, 255);
-            TextMeshProUGUI number = Txt("Number", badge.rectTransform, "1", Vector2.zero, new Vector2(36, 36), 22, Color.white);
+            TextMeshProUGUI number = Txt("Number", badge.rectTransform, "1", Vector2.zero, new Vector2(36, 36), 22, Ink);
             Image tick = Img("Tick", slotBg.rectTransform, S(NewUI + "checkbutton.png"), new Vector2(38, -36), new Vector2(40, 40));
             Bind(slot, ("background", slotBg), ("icon", icon), ("tick", tick), ("numberBadge", badge.gameObject), ("numberText", number));
             r.slotTemplate = slot;
@@ -419,8 +419,8 @@ namespace tmkoc.robotrescue.EditorTools
             RectTransform conveyor = Node("Conveyor", r.playArea, new Vector2(-220, -250), new Vector2(1200, 300));
             Image belt = Img("Belt", conveyor, S(Gen + "conveyor_belt.png"), new Vector2(0, -20), new Vector2(1180, 220));
             r.beltVisual = belt.gameObject;
-            Img("LegLeft", belt.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(-420, -130), new Vector2(45, 120)).transform.SetAsFirstSibling();
-            Img("LegRight", belt.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(420, -130), new Vector2(45, 120)).transform.SetAsFirstSibling();
+            Img("LegLeft", belt.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(-360, -130), new Vector2(45, 120)).transform.SetAsFirstSibling();
+            Img("LegRight", belt.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(360, -130), new Vector2(45, 120)).transform.SetAsFirstSibling();
             Image rollerL = Img("RollerLeft", belt.rectTransform, S(Gen + "vehicle_wheel.png"), new Vector2(-490, 0), new Vector2(118, 118));
             Image rollerR = Img("RollerRight", belt.rectTransform, S(Gen + "vehicle_wheel.png"), new Vector2(490, 0), new Vector2(118, 118));
             r.rollers = new[] { rollerL.rectTransform, rollerR.rectTransform };
@@ -508,12 +508,15 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void BuildLowerButton(Refs r)
         {
-            Image bg = Img("LowerButton", r.playArea, S(NewUI + "defaultanswerbutton.png"), new Vector2(-220, -462), new Vector2(360, 150), raycast: true);
+            Image bg = Img("LowerButton", r.playArea, S(NewUI + "button.png"), new Vector2(-220, -462), new Vector2(360, 150), raycast: true);
             r.lowerButton = bg.gameObject.AddComponent<Button>();
-            Image arrow = Img("Arrow", bg.rectTransform, S(NewUI + "up-chevron 1.png"), new Vector2(-112, 4), new Vector2(64, 64));
+            Image arrow = Img("Arrow", bg.rectTransform, S(NewUI + "up-chevron 1.png"), new Vector2(-104, 4), new Vector2(60, 60));
             arrow.rectTransform.localEulerAngles = new Vector3(0, 0, 180);
-            Txt("Label", bg.rectTransform, "LOWER", new Vector2(36, 6), new Vector2(220, 90), 56, Color.white);
+            arrow.color = Ink;
+            Txt("Label", bg.rectTransform, "LOWER", new Vector2(34, 6), new Vector2(220, 90), 56, Ink);
         }
+
+        private const float IconSize = 115f;
 
         private static void BuildHud(Transform canvas, Transform backButton, Refs r)
         {
@@ -521,6 +524,7 @@ namespace tmkoc.robotrescue.EditorTools
             r.hud = Stretch(Node("HUD", canvas));
             r.hud.gameObject.AddComponent<SafeAreaFitter>();
 
+            // Back (top-left), 115 with the sprite's aspect.
             backButton.SetParent(r.hud, false);
             backButton.name = "PlayschoolBackButton";
             var backImg = backButton.GetComponent<Image>();
@@ -528,27 +532,39 @@ namespace tmkoc.robotrescue.EditorTools
             backImg.preserveAspect = true;
             var backRt = (RectTransform)backButton;
             Corner(backRt, new Vector2(0f, 1f), new Vector2(40f, -30f));
-            backRt.sizeDelta = Fit(backImg.sprite, new Vector2(120f, 120f));
+            backRt.sizeDelta = Fit(backImg.sprite, new Vector2(IconSize, IconSize));
             r.backButton = backButton.GetComponent<Button>();
 
-            // Timer pill (BuildABot): NewUI pill + stopwatch icon + mm:ss. Hidden on the tutorial level.
-            Image timerPill = Sliced("TimerPill", r.hud, S(PillWide), Vector2.zero, new Vector2(250, 100), 230f / 100f);
-            Corner(timerPill.rectTransform, new Vector2(0f, 1f), new Vector2(180f, -40f));
-            Image timerIcon = Img("Icon", timerPill.rectTransform, S(NewUI + "timerbutton.png"), Vector2.zero, new Vector2(72, 72));
-            Corner(timerIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f));
-            r.timerText = Txt("Text", timerPill.rectTransform, "02:00", new Vector2(38, 2), new Vector2(160, 90), 52, Ink);
+            // Lives + timer share one white NewUI pill in the top-right (CountWithMe / Pattern Matching layout),
+            // heart on the left of the timer. The pill hugs whichever groups are shown (tutorial level: timer only).
+            Image panel = Sliced("TimerLivesPanel", r.hud, S(PillWide), Vector2.zero, new Vector2(446, IconSize), 230f / IconSize);
+            Corner(panel.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -30f));
+            var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(24, 30, 0, 0);
+            row.spacing = 26;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            r.timerLivesPanel = panel.gameObject;
 
-            // Lives pill (AnimalClaw): NewUI pill + heart + count.
-            Image livesPill = Sliced("LivesPill", r.hud, S(PillWide), Vector2.zero, new Vector2(170, 100), 230f / 100f);
-            Corner(livesPill.rectTransform, new Vector2(0f, 1f), new Vector2(450f, -40f));
-            Image heart = Img("Icon", livesPill.rectTransform, S(NewUI + "lifebutton.png"), Vector2.zero, new Vector2(72, 72));
-            Corner(heart.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f));
-            r.livesText = Txt("Text", livesPill.rectTransform, "3", new Vector2(38, 2), new Vector2(80, 90), 56, Ink);
-            r.livesPill = livesPill.rectTransform;
+            RectTransform lives = Node("Lives", panel.rectTransform, Vector2.zero, new Vector2(140, IconSize));
+            Image heart = Img("Heart", lives, S(NewUI + "lifebutton.png"), Vector2.zero, new Vector2(80, 80));
+            Corner(heart.rectTransform, new Vector2(0f, 0.5f), Vector2.zero);
+            r.livesText = Txt("Text", lives, "3", Vector2.zero, new Vector2(52, 90), 56, Ink);
+            Corner(r.livesText.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 2f));
+            r.livesPill = lives;
 
-            // Hint (top-right): replays the voice guidance + hand demo.
-            Image hint = Img("HintButton", r.hud, S(NewUI + "HintButtonIcon.png"), Vector2.zero, new Vector2(120, 120), raycast: true);
-            Corner(hint.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -30f));
+            RectTransform timer = Node("Timer", panel.rectTransform, Vector2.zero, new Vector2(232, IconSize));
+            Image watch = Img("Stopwatch", timer, S(NewUI + "timerbutton.png"), Vector2.zero, new Vector2(80, 80));
+            Corner(watch.rectTransform, new Vector2(0f, 0.5f), Vector2.zero);
+            r.timerText = Txt("Text", timer, "00:59", Vector2.zero, new Vector2(144, 90), 54, Ink);
+            Corner(r.timerText.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 2f));
+
+            // Hint (bottom-left, the emptiest corner): replays the voice guidance + hand demo.
+            Image hint = Img("HintButton", r.hud, S(NewUI + "HintButtonIcon.png"), Vector2.zero, new Vector2(IconSize, IconSize), raycast: true);
+            Corner(hint.rectTransform, new Vector2(0f, 0f), new Vector2(40f, 40f));
             r.hintButton = hint.gameObject.AddComponent<Button>();
         }
 
@@ -669,7 +685,7 @@ namespace tmkoc.robotrescue.EditorTools
             BindArray(r.levelManager, "levels", levels);
 
             Bind(r.mission, ("conveyor", r.conveyor), ("shutter", r.shutter), ("repairManager", r.repair), ("crane", r.crane),
-                ("tutorial", r.tutorial), ("rescue", r.rescue), ("lives", r.lives));
+                ("tutorial", r.tutorial), ("rescue", r.rescue), ("lives", r.lives), ("timerLivesPanel", r.timerLivesPanel));
 
             Bind(r.crane, ("craneRoot", r.craneRoot), ("carriage", r.carriage), ("cable", r.cable), ("magnet", r.magnet), ("holdPoint", r.holdPoint),
                 ("landingMarker", r.landingMarker), ("lowerButton", r.lowerButton), ("conveyor", r.conveyor), ("shutter", r.shutter),

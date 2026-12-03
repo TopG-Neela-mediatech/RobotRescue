@@ -11,24 +11,18 @@ namespace tmkoc.robotrescue
         [SerializeField] private RectTransform livesParent;
         [SerializeField] private TextMeshProUGUI livesText;
 
-        [SerializeField] private float shakeDuration = 0.3f;
-        [SerializeField] private float shakeStrength = 20f;
-        [SerializeField] private int shakeVibrato = 10;
+        [Tooltip("Uniform punch when a life is lost (the group sits in the shared lives/timer pill's layout, so it is not moved).")]
+        [SerializeField] private float punchDuration = 0.4f;
+        [SerializeField] private float punchScale = 0.3f;
 
         private int currentLives;
-        private Vector2 basePosition;
         public bool Enabled { get; private set; }
         public bool IsOut => Enabled && currentLives <= 0;
-
-        private void Awake()
-        {
-            basePosition = livesParent.anchoredPosition;
-        }
 
         public void ResetLives(LevelData level)
         {
             livesParent.DOKill();
-            livesParent.anchoredPosition = basePosition;
+            livesParent.localScale = Vector3.one;
             Enabled = level.Lives > 0;
             currentLives = level.Lives;
             livesParent.gameObject.SetActive(Enabled);
@@ -44,11 +38,11 @@ namespace tmkoc.robotrescue
             UpdateLivesText();
 
             livesParent.DOKill(true);
-            livesParent.DOShakeAnchorPos(shakeDuration, shakeStrength, shakeVibrato)
+            livesParent.DOPunchScale(Vector3.one * punchScale, punchDuration, 6, 0.6f)
                 .SetLink(gameObject)
                 .OnComplete(() =>
                 {
-                    livesParent.anchoredPosition = basePosition;
+                    livesParent.localScale = Vector3.one;
                     if (currentLives <= 0)
                     {
                         GameManager.Instance.SoundManager.PlayRetry();

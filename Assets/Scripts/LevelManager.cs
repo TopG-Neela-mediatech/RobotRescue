@@ -195,16 +195,22 @@ namespace tmkoc.robotrescue
         public void StartTimer()
         {
             StopTimer();
+            SetTimerBannerActive(currentLevelData.TimeLimit > 0f);
             if (currentLevelData.TimeLimit <= 0f) return;
-            SetTimerBannerActive(true);
             timerRoutine = StartCoroutine(TimerRoutine(currentLevelData.TimeLimit));
         }
         // Pauses the countdown the moment the repair is complete so the rescue can never time out.
         public void StopTimer()
         {
+            // The last value stays on the panel; the panel itself hides when the repair is complete.
             if (timerRoutine != null) StopCoroutine(timerRoutine);
             timerRoutine = null;
-            SetTimerBannerActive(false);
+        }
+        // Shows the full time before the countdown starts, so the panel never pops in late.
+        public void ShowTimerFull()
+        {
+            SetTimerBannerActive(currentLevelData.TimeLimit > 0f);
+            if (currentLevelData.TimeLimit > 0f) UpdateTimerText(currentLevelData.TimeLimit);
         }
         private void SetTimerBannerActive(bool active)
         {
@@ -229,7 +235,7 @@ namespace tmkoc.robotrescue
             if (timerText == null) return;
             int wholeSeconds = Mathf.CeilToInt(Mathf.Max(secondsRemaining, 0f));
             timerText.text = $"{wholeSeconds / 60:00}:{wholeSeconds % 60:00}";
-            timerText.color = secondsRemaining <= warnAtSeconds ? new Color32(226, 46, 52, 255) : new Color32(28, 50, 110, 255);
+            timerText.color = secondsRemaining <= warnAtSeconds ? new Color32(226, 46, 52, 255) : new Color32(0x00, 0x84, 0xF0, 255);
         }
         #endregion
 

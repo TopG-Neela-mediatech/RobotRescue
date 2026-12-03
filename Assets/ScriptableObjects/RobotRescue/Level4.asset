@@ -27,6 +27,6 @@ MonoBehaviour:
   shutterClosedDuration: 2.4
   craneStartOffset: 150
   pickupTolerance: 78
-  timeLimit: 180
+  timeLimit: 59
   lives: 3
   introFocus: 4
