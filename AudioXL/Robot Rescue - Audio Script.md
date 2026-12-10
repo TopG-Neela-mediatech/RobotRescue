@@ -22,15 +22,15 @@ Others
 MainCanvas                 Canvas + CanvasScaler (1920x1080, match height) + TabSwitcher
   BGPanel/Background
   LevelMain/PlayArea       1920x1080 gameplay, scaled down on tablets by TabSwitcher
-    Workshop (SpareTray, RobotLedge, LedgeStop)
+    Workshop (SpareTray, RobotLedge)
     RepairPanel/Steps
-    Vehicle/Body           VehicleRig: wheels, winch, arm, fit points, robot seat
+    Vehicle/Body           VehicleRig: wheels, PartSlots (grey cut-outs, filled by fitted parts), robot seat
     Conveyor               belt / tray, chevrons, warning lights, ItemsLayer
     Shutter                door, posts, indicator light + gauge
     Crane                  DragArea, Rail, Carriage/Cable + Magnet
     LowerButton
     FlyLayer, StarBurst, TutorialHand
-  HUD                      SafeAreaFitter: PlayschoolBackButton, TimerPill, LivesPill, HintButton (NewUI icons)
+  HUD                      SafeAreaFitter: PlayschoolBackButton, TimerPill, LivesPill (NewUI icons; no hint button, the idle tutorial is the help)
   MedalPanel               Magnetic Rescue Hero medal (after the final mission)
 StoryCanvas_Root           opening story (first launch only)
 Scripts
@@ -71,20 +71,20 @@ Scripts
 | Key(s) | Plays when | Called from |
 |---|---|---|
 | `slide1`-`slide4` | Opening story, first launch only, one per slide: robot on the ledge, Iyer and the broken vehicle, the mixed-up workshop, the magnet crane | `StoryController` -> `SoundManager.PlayIntroSlide(i)` |
-| `levelintro1`-`levelintro5` | Start of each level (indexed by level, merged story beat + objective). Also replayed by the hint (bulb) button on levels 1-2 | `RescueMissionController.IntroRoutine` -> `PlayLevelIntro(index)`; `HUDController` -> `PlayCurrentPrompt` |
+| `levelintro1`-`levelintro5` | Start of each level (indexed by level, merged story beat + objective). (Was also replayed by the hint button, which is now removed.) | `RescueMissionController.IntroRoutine` -> `PlayLevelIntro(index)`; `HUDController` -> `PlayCurrentPrompt` |
 | `firststick` | The first steel object the magnet lifts in a level | `CraneController` -> `PlayFirstStick()` |
 | `nostick1`-`nostick3` | Magnet touches wood or plastic and rises empty (random, throttled) | `CraneController` -> `PlayNoStick()` |
 | `emptypickup1`, `emptypickup2` | Magnet comes down where there is nothing (random, throttled) | `CraneController` -> `PlayEmptyPickup()` |
 | `spare1`, `spare2` | A steel part that is not needed (washer, or an already-fitted kind) goes to the spare tray (throttled) | `RepairManager.SendToSpare` -> `PlaySpare()` |
 | `fitted_axle`, `fitted_gear`, `fitted_bracket`, `fitted_bolt` | That part flies into the vehicle and its mechanism moves (wheels spin / winch turns / arm mount / arm locks) | `RepairManager.FitPart` -> `PlayFitted(part)` |
 | `notyet_axle`, `notyet_bracket`, `notyet_gear`, `notyet_bolt` | Levels 3-5: a repair part was lifted too early; it drops back on the belt and the current slot pulses. Key is the part needed *now* | `RepairManager.PlayTooEarly` -> `PlayNotYet(current)` |
-| `current_axle`, `current_bracket`, `current_gear`, `current_bolt` | Levels 3-5: the hint (bulb) button, naming the part needed now (the hand demo plays with it) | `HUDController` -> `PlayCurrentPrompt` |
+| `current_axle`, `current_bracket`, `current_gear`, `current_bolt` | Levels 3-5: naming the part needed now. Only the hint button played these; it is removed, so they are currently unused (keep the recordings for a future hint) | `HUDController` -> `PlayCurrentPrompt` |
 | `shutterclosed1`, `shutterclosed2` | Levels 4-5: the closed shutter stops the magnet | `CraneController` -> `PlayShutterClosed()` |
 | `reverse1`, `reverse2` | Level 5: amber light starts flashing before the belt reverses | `ConveyorController.ReverseRoutine` -> `PlayReverseWarning()` |
 | `leadhint` | Moving belt: after 2 empty pickups in a row, with the hand showing where to wait ahead of the part | `TutorialController.ShowLeadHint` -> `PlayLeadHint()` |
 | `idle1`-`idle3` | No input for 10 s: the hand demonstrates drag + Lower | `TutorialController` -> `PlayIdle()` |
-| `rescue1`-`rescue3` | All repairs done: the vehicle drives off to the ledge | `RescueSequence.Play` -> `PlayRescue()` |
-| `levelout1`-`levelout3` | Vehicle is back home with the robot, after the rescue line has finished, before the Playschool win pop-up | `RescueSequence.Play` -> `PlayLevelOutro()` |
+| `rescue1`-`rescue3` | All repairs done: the robot jumps down from its shelf onto the parked truck | `RescueSequence.Play` -> `PlayRescue()` |
+| `levelout1`-`levelout3` | The robot is safe on the truck roof, after the rescue line has finished, before the Playschool win pop-up | `RescueSequence.Play` -> `PlayLevelOutro()` |
 | `finaloutro` | After the final mission, with the Magnetic Rescue Hero medal | `RescueSequence.ShowMedal` -> `PlayFinalOutro()` |
 
 **Shared Playschool lines (not in this sheet):** when the level timer runs out `RuntimeAudioLoader.PlaytimesupAudioClip()` plays, and when the last life is lost `PlayRetryAudioClip()` plays (`SoundManager.PlayTimeUp()` / `PlayRetry()`), before the Playschool retry pop-up. Timer and lives are off on the first (tutorial) level.
@@ -163,6 +163,6 @@ Temporary clips are in `Assets/ImportedAssets/00Sounds/` (copied from AnimalClaw
 | `Clang` | Shutter closes / blocks the magnet | `Incorrect.mp3` | `sfx_shutter_clang.wav` |
 | `Spare` | Spare part lands in the tray | `Click.mp3` | `sfx_tray_clink.wav` |
 | `Warning` | Belt reversal warning starts | `Incorrect.mp3` | `sfx_warning_beep.wav` |
-| `Engine` | Vehicle drives to the ledge | `Siren.mp3` | `sfx_rescue_vehicle_go.wav` |
+| `Engine` | Robot lands on the truck, wheels turn | `Siren.mp3` | `sfx_rescue_vehicle_go.wav` |
 | `Cheer` | Robot home / medal | `Correct.mp3` | `sfx_kids_cheer.wav` |
 | `Repair` | Part fits into the vehicle (ratchet) | `Correct.mp3` | `sfx_repair_ratchet.wav` |

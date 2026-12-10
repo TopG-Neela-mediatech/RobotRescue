@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace tmkoc.robotrescue
 {
-    // End of every level: the repaired vehicle drives to the ledge, picks up the robot and brings it home.
+    // End of every level: the repaired truck stays parked and the robot jumps down from its shelf onto the roof.
     // After the final mission the Magnetic Rescue Hero medal is awarded.
     public class RescueSequence : MonoBehaviour
     {
@@ -15,7 +15,6 @@ namespace tmkoc.robotrescue
         [SerializeField] private RectTransform vehicleRoot;
         [SerializeField] private RectTransform robot;
         [SerializeField] private RectTransform robotLedgeSpot;
-        [SerializeField] private RectTransform ledgeStop;
         [SerializeField] private CanvasGroup repairPanelGroup;
 
         [Header("Celebration")]
@@ -33,7 +32,8 @@ namespace tmkoc.robotrescue
         [SerializeField] private float medalMinDisplay = 4f;
 
         [Header("Timing")]
-        [SerializeField] private float driveDuration = 1.4f;
+        [SerializeField] private float jumpDuration = 0.9f;
+        [SerializeField] private float jumpHeight = 140f;
 
         private Vector2 vehicleHome;
         private bool homeCaptured;
@@ -58,7 +58,6 @@ namespace tmkoc.robotrescue
             DOTween.Kill(this);
             vehicleRoot.DOKill();
             robot.DOKill();
-            vehicle.StopDriving();
             vehicleRoot.anchoredPosition = vehicleHome;
             robot.SetParent(robotLedgeSpot, false);
             robot.anchoredPosition = Vector2.zero;
@@ -80,30 +79,18 @@ namespace tmkoc.robotrescue
             float rescueVoice = sound.PlayRescue();
             float voiceEnds = Time.time + Mathf.Max(0f, rescueVoice);
 
-            // Drive to the ledge.
-            sound.PlaySFX(SoundManager.SfxType.Engine);
-            vehicle.StartDriving();
-            Vector2 stop = ((RectTransform)vehicleRoot.parent).InverseTransformPoint(ledgeStop.position);
-            yield return vehicleRoot.DOAnchorPos(stop, driveDuration).SetEase(Ease.InOutSine).SetLink(gameObject).WaitForCompletion();
-            vehicle.StopDriving();
-
-            // Arm / winch lift the robot onto the platform (the robot hops on when there is no arm yet).
-            YieldInstruction arm = vehicle.ExtendArm(0.45f);
-            if (arm != null) yield return arm;
-            vehicle.SpinWinch(0.8f);
+            // The robot hops off its shelf and lands on the truck's roof.
+            yield return new WaitForSeconds(0.35f);
             robot.SetParent(vehicle.RobotSeat, true);
             robot.localScale = Vector3.one;
-            yield return robot.DOJumpAnchorPos(Vector2.zero, 120f, 1, 0.8f).SetEase(Ease.OutQuad).SetLink(gameObject).WaitForCompletion();
-            robot.DOPunchScale(Vector3.one * 0.12f, 0.35f, 6, 0.5f).SetLink(gameObject);
-            YieldInstruction retract = vehicle.RetractArm(0.35f);
-            if (retract != null) yield return retract;
-
-            // Bring it home.
-            vehicle.StartDriving();
-            yield return vehicleRoot.DOAnchorPos(vehicleHome, driveDuration).SetEase(Ease.InOutSine).SetLink(gameObject).WaitForCompletion();
-            vehicle.StopDriving();
+            yield return robot.DOJumpAnchorPos(Vector2.zero, jumpHeight, 1, jumpDuration).SetEase(Ease.InOutSine).SetLink(gameObject).WaitForCompletion();
+            vehicle.PlayLanding();
+            robot.DOPunchScale(new Vector3(0.12f, -0.12f, 0f), 0.35f, 6, 0.5f).SetLink(gameObject);
+            sound.PlaySFX(SoundManager.SfxType.Engine);
+            yield return vehicle.SpinWheels(1, 0.7f);
 
             sound.PlaySFX(SoundManager.SfxType.Cheer);
+            GameManager.Instance.Robot?.PlayDance();
             StarBurst(robot.position);
             robot.DOJumpAnchorPos(Vector2.zero, 40f, 2, 0.8f).SetLink(gameObject);
 

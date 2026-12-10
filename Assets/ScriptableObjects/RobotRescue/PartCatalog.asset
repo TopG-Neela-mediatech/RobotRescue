@@ -15,33 +15,91 @@ MonoBehaviour:
   parts:
   - type: 1
     material: 0
-    sprite: {fileID: 21300000, guid: 076617913ac1ffb4f82c04f190ad92f9, type: 3}
-    size: {x: 180, y: 90}
+    sprite: {fileID: 21300000, guid: d913d0c2a496e9b408df6c3ea1013f91, type: 3}
+    cutout: {fileID: 21300000, guid: 22ef833549a901a4a976a773f732d979, type: 3}
+    size: {x: 180, y: 51.857143}
   - type: 2
     material: 0
-    sprite: {fileID: 21300000, guid: e0b32014579ac1b499293899aea06a6c, type: 3}
-    size: {x: 130, y: 130}
+    sprite: {fileID: 21300000, guid: 2bf85f64a8966ab4696d9ee96a690c5a, type: 3}
+    cutout: {fileID: 21300000, guid: 3bde81d3ebd96a04cb5cdc80ad5b006d, type: 3}
+    size: {x: 120, y: 118.8}
   - type: 3
     material: 0
-    sprite: {fileID: 21300000, guid: 6ececd5852dd0834e8eef0cf8ebf1705, type: 3}
-    size: {x: 125, y: 125}
+    sprite: {fileID: 21300000, guid: bc255386823780442af4a8e0af0d6ae2, type: 3}
+    cutout: {fileID: 21300000, guid: 5ff139960fde16d499bc803d28a38dbf, type: 3}
+    size: {x: 125, y: 95}
   - type: 4
     material: 0
-    sprite: {fileID: 21300000, guid: db45faadd70af284598b67868167be9a, type: 3}
-    size: {x: 120, y: 120}
+    sprite: {fileID: 21300000, guid: e7855eb4533e0fb41bcfcb82c0b71416, type: 3}
+    cutout: {fileID: 21300000, guid: 03fb19c8988262148a29743a2b4d66e2, type: 3}
+    size: {x: 110, y: 108.166664}
   - type: 5
     material: 0
-    sprite: {fileID: 21300000, guid: ee42253040209a740a2587e70510e2d8, type: 3}
-    size: {x: 115, y: 115}
+    sprite: {fileID: 21300000, guid: 30f9b1f58a9fbed4580614b42fd1d4e4, type: 3}
+    cutout: {fileID: 21300000, guid: 28e7b29956cb5fa42b35d59fa49f0c01, type: 3}
+    size: {x: 115, y: 87.01667}
   - type: 6
     material: 1
     sprite: {fileID: 21300000, guid: 6d972305cd6c5a640b9b2d629cd5388e, type: 3}
+    cutout: {fileID: 0}
     size: {x: 125, y: 125}
   - type: 7
     material: 2
     sprite: {fileID: 21300000, guid: d7d6c41e4165ed34096c6e92f4924875, type: 3}
+    cutout: {fileID: 0}
     size: {x: 120, y: 119.75709}
   - type: 8
     material: 2
     sprite: {fileID: 21300000, guid: 447879fc8edcd9842ba60fc27384f771, type: 3}
+    cutout: {fileID: 0}
     size: {x: 120, y: 120}
+  - type: 9
+    material: 2
+    sprite: {fileID: 21300000, guid: ff6a320260e51834686abc8e9dd67506, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 180, y: 51.857143}
+  - type: 10
+    material: 1
+    sprite: {fileID: 21300000, guid: 79930af6938c5c840b4e8cb20415db7a, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 180, y: 51.857143}
+  - type: 11
+    material: 2
+    sprite: {fileID: 21300000, guid: 44c532306db33a942870ec051f0c75cf, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 120, y: 118.8}
+  - type: 12
+    material: 1
+    sprite: {fileID: 21300000, guid: 00a6bf719fc5af24c91c5dfc55677ccc, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 120, y: 118.8}
+  - type: 13
+    material: 2
+    sprite: {fileID: 21300000, guid: 762998425b800f845963161628a990cc, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 125, y: 95}
+  - type: 14
+    material: 1
+    sprite: {fileID: 21300000, guid: 57706675900b5384ca5f27a700ff2d25, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 125, y: 95}
+  - type: 15
+    material: 2
+    sprite: {fileID: 21300000, guid: 72f20dde86c861449bab01edab25d07e, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 103.76666, y: 110}
+  - type: 16
+    material: 1
+    sprite: {fileID: 21300000, guid: 2b97470bf605e884bb94766e2e1e1aa2, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 110, y: 107.066666}
+  - type: 17
+    material: 2
+    sprite: {fileID: 21300000, guid: c8f64ce79a2d3fa4eb57fee2f4d1a41c, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 115, y: 87.01667}
+  - type: 18
+    material: 1
+    sprite: {fileID: 21300000, guid: 4577dc07ddaf12846ba63cd2812d3b89, type: 3}
+    cutout: {fileID: 0}
+    size: {x: 115, y: 87.4}

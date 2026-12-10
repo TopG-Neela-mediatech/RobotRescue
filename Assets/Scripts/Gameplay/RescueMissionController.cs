@@ -53,6 +53,7 @@ namespace tmkoc.robotrescue
             repairManager.Setup(data, catalog);
             crane.Setup(data, CraneStartWorldX(data));
             lives.ResetLives(data);
+            GameManager.Instance.Robot?.PlayIdle();
             if (timerLivesPanel != null) timerLivesPanel.SetActive(data.TimeLimit > 0f || data.Lives > 0);
             GameManager.Instance.LevelManager.ShowTimerFull();
 
@@ -128,6 +129,7 @@ namespace tmkoc.robotrescue
             tutorial.StopAll();
             conveyor.StopBelt();
             shutter.StopCycle();
+            GameManager.Instance.Robot?.PlayLose();
         }
 
         private IEnumerator CompleteRoutine()

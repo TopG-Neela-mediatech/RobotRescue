@@ -20,7 +20,7 @@ namespace tmkoc.robotrescue.EditorTools
         const BindingFlags BF = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         // Paths under MainCanvas. HUD items must stay inside the safe area.
-        static readonly string[] HudPaths = { "HUD/PlayschoolBackButton", "HUD/TimerLivesPanel", "HUD/HintButton" };
+        static readonly string[] HudPaths = { "HUD/PlayschoolBackButton", "HUD/TimerLivesPanel" };
         static readonly string[] PlayPaths =
         {
             "LevelMain/PlayArea/Workshop/RobotLedge",

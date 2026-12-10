@@ -5,15 +5,20 @@ using UnityEngine.UI;
 
 namespace tmkoc.robotrescue
 {
-    // Levels 4-5: a broad shutter above the belt opens and closes. A green light marks a clear opening,
-    // the gauge shows how long the current state lasts. Once the magnet is through, the shutter waits for it.
+    // Levels 4-5: a broad shutter above the belt opens and closes. The light panel's big lamp is green while the
+    // opening is clear and red while closed; its three dots go out one by one as the current state runs down.
+    // Once the magnet is through, the shutter waits for it.
     public class ShutterController : MonoBehaviour
     {
         [SerializeField] private GameObject shutterRoot;
         [Tooltip("Filled image (vertical, origin top); rolls up by fillAmount so the slats never squash.")]
         [SerializeField] private Image door;
         [SerializeField] private Image indicatorLight;
+        [Tooltip("Dark ring around the lamp (tinted a deeper shade of the lamp colour).")]
         [SerializeField] private Image gaugeFill;
+        [Tooltip("Countdown dots on the light panel plate; all lit at the start of a state, last one goes out at the end.")]
+        [SerializeField] private Image[] timeDots;
+        [SerializeField] private Color dotOffColour = new Color(0.8f, 0.83f, 0.88f, 1f);
         [Tooltip("World height where a closed shutter stops the magnet (top of the door).")]
         [SerializeField] private RectTransform stopLine;
 
@@ -60,9 +65,8 @@ namespace tmkoc.robotrescue
             if (!IsActive) return;
             door.DOFillAmount(rolledUpScale, moveDuration).SetLink(gameObject);
             IsOpen = true;
-            indicatorLight.color = openColour;
-            gaugeFill.fillAmount = 1f;
-            gaugeFill.color = openColour;
+            SetLamp(openColour);
+            SetTimeLeft(1f);
         }
 
         // The magnet is below the shutter: keep the opening until it comes back up.
@@ -73,9 +77,8 @@ namespace tmkoc.robotrescue
             door.DOKill();
             door.fillAmount = rolledUpScale;
             IsOpen = true;
-            indicatorLight.color = openColour;
-            gaugeFill.color = openColour;
-            gaugeFill.fillAmount = 1f;
+            SetLamp(openColour);
+            SetTimeLeft(1f);
         }
 
         private IEnumerator CycleRoutine()
@@ -84,15 +87,14 @@ namespace tmkoc.robotrescue
             {
                 // Open
                 IsOpen = true;
-                indicatorLight.color = openColour;
-                gaugeFill.color = openColour;
+                SetLamp(openColour);
                 yield return RunGauge(level.ShutterOpenDuration);
                 while (holdOpen) yield return null;
 
                 // Closing: the opening is no longer clear as soon as the door starts to move.
                 IsOpen = false;
-                indicatorLight.color = closedColour;
-                gaugeFill.color = closedColour;
+                SetLamp(closedColour);
+                SetTimeLeft(1f);
                 yield return door.DOFillAmount(1f, moveDuration).SetEase(Ease.OutBounce).SetLink(gameObject).WaitForCompletion();
                 GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.Clang);
                 yield return RunGauge(level.ShutterClosedDuration);
@@ -108,10 +110,29 @@ namespace tmkoc.robotrescue
             while (t < duration)
             {
                 t += Time.deltaTime;
-                gaugeFill.fillAmount = 1f - Mathf.Clamp01(t / duration);
+                SetTimeLeft(1f - Mathf.Clamp01(t / duration));
                 yield return null;
             }
-            gaugeFill.fillAmount = 0f;
+            SetTimeLeft(0f);
+        }
+
+        private Color lampColour;
+
+        private void SetLamp(Color colour)
+        {
+            lampColour = colour;
+            indicatorLight.color = colour;
+            if (gaugeFill != null) gaugeFill.color = Color.Lerp(colour, Color.black, 0.45f);
+            SetTimeLeft(1f);
+        }
+
+        // fraction 1 = all dots lit, 0 = none.
+        private void SetTimeLeft(float fraction)
+        {
+            if (timeDots == null) return;
+            int lit = Mathf.CeilToInt(fraction * timeDots.Length - 0.001f);
+            for (int i = 0; i < timeDots.Length; i++)
+                if (timeDots[i] != null) timeDots[i].color = i < lit ? lampColour : dotOffColour;
         }
 
         // A closed shutter stops the magnet: small bounce on the door.

@@ -8,6 +8,7 @@ namespace tmkoc.robotrescue
         [SerializeField] private LevelManager levelManager;
         [SerializeField] private SoundManager soundManager;
         [SerializeField] private RescueMissionController missionController;
+        [SerializeField] private RobotCharacter robot;
         private static GameManager instance;
 
 
@@ -15,6 +16,7 @@ namespace tmkoc.robotrescue
         public LevelManager LevelManager { get { return levelManager; } }
         public SoundManager SoundManager { get { return soundManager; } }
         public RescueMissionController MissionController { get { return missionController; } }
+        public RobotCharacter Robot { get { return robot; } }
 
 
         private void Awake()

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RobotRescueStory
   m_EditorClassIdentifier: 
   slides:
-  - backgroundSprite: {fileID: 21300000, guid: 68afa182b324b454d9e045d761bdfa36, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
     foregroundSprite: {fileID: 21300000, guid: d943c09f284f5fb4a8a222981e1fd984, type: 3}
     captionText: Beep beep! A little robot is stuck on a rocky ledge. It calls Iyer
       for help!
@@ -22,7 +22,7 @@ MonoBehaviour:
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: 68afa182b324b454d9e045d761bdfa36, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
     foregroundSprite: {fileID: 21300000, guid: ec5b4a12acf266048ac9e64f37e46c06, type: 3}
     captionText: Iyer tries to start the rescue vehicle, but it needs to be repaired.
     displayDuration: 4
@@ -30,16 +30,16 @@ MonoBehaviour:
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: 68afa182b324b454d9e045d761bdfa36, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: e0b32014579ac1b499293899aea06a6c, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: 2bf85f64a8966ab4696d9ee96a690c5a, type: 3}
     captionText: The workshop has spare parts mixed up with wooden and plastic things.
     displayDuration: 4
     transitionIn: 0
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: 68afa182b324b454d9e045d761bdfa36, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: 17f60b308ce3c9647a6238268f971342, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: ede7d3396a3e58a4187d5ffb8951cd1e, type: 3}
     captionText: Iyer rolls out the magnet crane. Let's collect the parts shown on
       the repair panel!
     displayDuration: 4

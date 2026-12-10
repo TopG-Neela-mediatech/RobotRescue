@@ -21,6 +21,12 @@ namespace tmkoc.robotrescue.EditorTools
     {
         private const string Gen = "Assets/ImportedAssets/0GameAssets/RobotRescue/Generated/";
         private const string Reused = "Assets/ImportedAssets/0GameAssets/RobotRescue/Reused/";
+        // Final art (cropped copies of ImportedAssets/Assets_RobotRescue) + the rigged robot.
+        private const string Final = "Assets/ImportedAssets/0GameAssets/RobotRescue/Final/";
+        private const string RobotFolder = "Assets/ImportedAssets/0GameAssets/RobotRescue/Robot";
+        private const string RobotPrefab = "Assets/Scenes/Characters/Prefabs/Assets/Build_A_Bot.prefab";
+        private const string RobotDanceClip = "Assets/Scenes/Characters/Animations/Assets/RobotDance1.anim";
+        private const string RobotLayerName = "RobotRig";
         private const string NewUI = "Assets/ImportedAssets/NewUI/";
         private const string Sounds = "Assets/ImportedAssets/00Sounds/";
         private const string DataFolder = "Assets/ScriptableObjects/RobotRescue";
@@ -81,7 +87,7 @@ namespace tmkoc.robotrescue.EditorTools
         private static void ConfigureSprites()
         {
             var paths = new List<string>();
-            foreach (string folder in new[] { Gen, Reused })
+            foreach (string folder in new[] { Gen, Reused, Final })
                 foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder.TrimEnd('/') }))
                     paths.Add(AssetDatabase.GUIDToAssetPath(guid));
             foreach (string path in paths) Import(path, Vector4.zero);
@@ -135,14 +141,25 @@ namespace tmkoc.robotrescue.EditorTools
             // Box each part must fit in; the stored size keeps the sprite's own aspect.
             var parts = new (PartType type, PartMaterial mat, string sprite, Vector2 box)[]
             {
-                (PartType.Axle, PartMaterial.Steel, Gen + "part_axle.png", new Vector2(180, 130)),
-                (PartType.Gear, PartMaterial.Steel, Gen + "part_gear.png", new Vector2(130, 130)),
-                (PartType.Bracket, PartMaterial.Steel, Gen + "part_bracket.png", new Vector2(125, 125)),
-                (PartType.Bolt, PartMaterial.Steel, Gen + "part_bolt.png", new Vector2(120, 120)),
-                (PartType.Washer, PartMaterial.Steel, Gen + "part_washer.png", new Vector2(115, 115)),
+                (PartType.Axle, PartMaterial.Steel, Final + "axle_metal.png", new Vector2(180, 130)),
+                (PartType.Gear, PartMaterial.Steel, Final + "gear_metal.png", new Vector2(120, 120)),
+                (PartType.Bracket, PartMaterial.Steel, Final + "bracket_metal.png", new Vector2(125, 125)),
+                (PartType.Bolt, PartMaterial.Steel, Final + "bolt_metal.png", new Vector2(110, 110)),
+                (PartType.Washer, PartMaterial.Steel, Final + "washer_metal.png", new Vector2(115, 115)),
                 (PartType.WoodCube, PartMaterial.Wood, Gen + "part_woodcube.png", new Vector2(125, 125)),
                 (PartType.PlasticBall, PartMaterial.Plastic, Reused + "part_ball.png", new Vector2(120, 120)),
                 (PartType.PlasticCap, PartMaterial.Plastic, Gen + "part_cap.png", new Vector2(120, 120)),
+                // same shapes in plastic / wood: only the metal one sticks
+                (PartType.AxlePlastic, PartMaterial.Plastic, Final + "axle_plastic.png", new Vector2(180, 130)),
+                (PartType.AxleWood, PartMaterial.Wood, Final + "axle_wood.png", new Vector2(180, 130)),
+                (PartType.GearPlastic, PartMaterial.Plastic, Final + "gear_plastic.png", new Vector2(120, 120)),
+                (PartType.GearWood, PartMaterial.Wood, Final + "gear_wood.png", new Vector2(120, 120)),
+                (PartType.BracketPlastic, PartMaterial.Plastic, Final + "bracket_plastic.png", new Vector2(125, 125)),
+                (PartType.BracketWood, PartMaterial.Wood, Final + "bracket_wood.png", new Vector2(125, 125)),
+                (PartType.BoltPlastic, PartMaterial.Plastic, Final + "bolt_plastic.png", new Vector2(110, 110)),
+                (PartType.BoltWood, PartMaterial.Wood, Final + "bolt_wood.png", new Vector2(110, 110)),
+                (PartType.WasherPlastic, PartMaterial.Plastic, Final + "washer_plastic.png", new Vector2(115, 115)),
+                (PartType.WasherWood, PartMaterial.Wood, Final + "washer_wood.png", new Vector2(115, 115)),
             };
             var so = new SerializedObject(catalog);
             var arr = so.FindProperty("parts");
@@ -155,6 +172,8 @@ namespace tmkoc.robotrescue.EditorTools
                 e.FindPropertyRelative("material").enumValueIndex = (int)parts[i].mat;
                 e.FindPropertyRelative("sprite").objectReferenceValue = sprite;
                 e.FindPropertyRelative("size").vector2Value = Fit(sprite, parts[i].box);
+                string cut = parts[i].sprite.Replace("_metal.png", "_cutout.png");
+                e.FindPropertyRelative("cutout").objectReferenceValue = cut != parts[i].sprite ? S(cut) : null;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
@@ -167,23 +186,23 @@ namespace tmkoc.robotrescue.EditorTools
             {
                 // Level 1: Learn the magnetic grab - stationary tray, one axle. Tutorial: no timer, no lives.
                 new LevelSpec { required = new[] { PartType.Axle }, belt = BeltMode.Stationary,
-                    items = new[] { PartType.WoodCube, PartType.Axle, PartType.PlasticBall }, tolerance = 95f, focus = IntroFocus.Magnet,
+                    items = new[] { PartType.AxleWood, PartType.Axle, PartType.AxlePlastic }, tolerance = 95f, focus = IntroFocus.Magnet,
                     time = 30f, lives = 0 }, // easy: 30 s (tutorial keeps no lives so discovering wood/plastic costs nothing)
                 // Level 2: Catch a moving target - axle + gear in either order.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Gear }, belt = BeltMode.Moving, speed = 95f, spacing = 300f,
-                    items = new[] { PartType.Axle, PartType.WoodCube, PartType.Gear, PartType.PlasticCap }, tolerance = 80f, focus = IntroFocus.MovingBelt,
+                    items = new[] { PartType.Axle, PartType.GearWood, PartType.Gear, PartType.AxlePlastic }, tolerance = 80f, focus = IntroFocus.MovingBelt,
                     time = 30f, lives = 3 }, // easy: 30 s
                 // Level 3: Repair order - axle, bracket, gear; washer goes to the spare tray.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear }, ordered = true, belt = BeltMode.Moving, speed = 95f, spacing = 270f,
-                    items = new[] { PartType.Axle, PartType.PlasticBall, PartType.Gear, PartType.Washer, PartType.Bracket, PartType.WoodCube }, tolerance = 78f, focus = IntroFocus.RepairOrder,
+                    items = new[] { PartType.Axle, PartType.BracketPlastic, PartType.Gear, PartType.Washer, PartType.Bracket, PartType.GearWood }, tolerance = 78f, focus = IntroFocus.RepairOrder,
                     time = 59f, lives = 3 }, // hard: 1 min, shown as 00:59
                 // Level 4: Find the open window - repair order through a timed shutter.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear }, ordered = true, belt = BeltMode.Moving, speed = 95f, spacing = 270f, shutter = true,
-                    items = new[] { PartType.Axle, PartType.WoodCube, PartType.Bracket, PartType.PlasticCap, PartType.Gear, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Shutter,
+                    items = new[] { PartType.Axle, PartType.BracketWood, PartType.Bracket, PartType.AxlePlastic, PartType.Gear, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Shutter,
                     time = 59f, lives = 3 }, // hard
                 // Level 5: The reversing conveyor - four parts, shutter and periodic reversal.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear, PartType.Bolt }, ordered = true, belt = BeltMode.Moving, speed = 85f, spacing = 250f, shutter = true, reverses = true,
-                    items = new[] { PartType.Gear, PartType.Bolt, PartType.WoodCube, PartType.Axle, PartType.PlasticCap, PartType.Bracket, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Reversal,
+                    items = new[] { PartType.Gear, PartType.Bolt, PartType.BoltWood, PartType.Axle, PartType.GearPlastic, PartType.Bracket, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Reversal,
                     time = 59f, lives = 3 }, // hard
             };
             var levels = new LevelData[specs.Length];
@@ -247,15 +266,15 @@ namespace tmkoc.robotrescue.EditorTools
             {
                 (Reused + "StrandedRobot.png", "Beep beep! A little robot is stuck on a rocky ledge. It calls Iyer for help!"),
                 (Reused + "Iyer.png", "Iyer tries to start the rescue vehicle, but it needs to be repaired."),
-                (Gen + "part_gear.png", "The workshop has spare parts mixed up with wooden and plastic things."),
-                (Gen + "magnet.png", "Iyer rolls out the magnet crane. Let's collect the parts shown on the repair panel!"),
+                (Final + "gear_metal.png", "The workshop has spare parts mixed up with wooden and plastic things."),
+                (Final + "magnet.png", "Iyer rolls out the magnet crane. Let's collect the parts shown on the repair panel!"),
             };
             story.slides = new StorySlide[slides.Length];
             for (int i = 0; i < slides.Length; i++)
             {
                 story.slides[i] = new StorySlide
                 {
-                    backgroundSprite = S(Reused + "WorkshopBG.png"),
+                    backgroundSprite = S(Final + "background.png"),
                     foregroundSprite = S(slides[i].fg),
                     captionText = slides[i].caption,
                     displayDuration = 4f,
@@ -280,10 +299,10 @@ namespace tmkoc.robotrescue.EditorTools
             public RectTransform itemsLayer; public BeltItem itemTemplate; public GameObject beltVisual, trayVisual;
             public RectTransform[] chevrons, rollers; public Image[] warningLights;
             // shutter
-            public GameObject shutterRoot; public Image door, indicator, gauge; public RectTransform stopLine;
+            public GameObject shutterRoot; public Image door, indicator, gauge; public Image[] timeDots; public RectTransform stopLine;
             // repair
             public GameObject spareTray; public RectTransform stepsParent, spareContent, flyLayer; public RepairStepSlot slotTemplate; public CanvasGroup repairGroup;
-            public VehicleRig vehicle; public RectTransform vehicleRoot, ledgeStop, robot, robotSpot;
+            public VehicleRig vehicle; public RectTransform vehicleRoot, robot, robotSpot; public RobotCharacter robotChar;
             // celebration
             public RectTransform starParent; public Image starTemplate;
             public CanvasGroup medalPanel; public RectTransform medal, medalRays, medalTitleRoot; public TextMeshProUGUI medalTitle;
@@ -302,7 +321,7 @@ namespace tmkoc.robotrescue.EditorTools
         {
             // Background fills any aspect without stretching (envelope).
             RectTransform bgPanel = Stretch(Node("BGPanel", canvas));
-            Image bg = Img("Background", bgPanel, S(Reused + "WorkshopBG.png"), Vector2.zero, new Vector2(1920, 1080));
+            Image bg = Img("Background", bgPanel, S(Final + "background.png"), Vector2.zero, new Vector2(1920, 1080));
             Envelope(bg);
 
             RectTransform levelMain = Stretch(Node("LevelMain", canvas));
@@ -332,30 +351,201 @@ namespace tmkoc.robotrescue.EditorTools
         {
             RectTransform workshop = Node("Workshop", r.playArea);
 
-            RectTransform tray = Node("SpareTray", workshop, new Vector2(290, -462), new Vector2(240, 150));
-            Img("TrayImage", tray, S(Reused + "SpareTray.png"), Vector2.zero, new Vector2(240, 150));
+            RectTransform tray = Node("SpareTray", workshop, new Vector2(60, -472), new Vector2(210, 130));
+            Img("TrayImage", tray, S(Final + "spare_tray.png"), new Vector2(0, -16), new Vector2(210, 130));
             r.spareTray = tray.gameObject;
-            r.spareContent = Node("Content", tray, new Vector2(0, 12), new Vector2(200, 80));
+            r.spareContent = Node("Content", tray, new Vector2(0, 0), new Vector2(180, 70));
             var spareLayout = r.spareContent.gameObject.AddComponent<HorizontalLayoutGroup>();
             spareLayout.spacing = 6;
             spareLayout.childAlignment = TextAnchor.MiddleCenter;
             spareLayout.childControlWidth = spareLayout.childControlHeight = false;
             spareLayout.childForceExpandWidth = spareLayout.childForceExpandHeight = false;
 
-            RectTransform ledge = Node("RobotLedge", workshop, new Vector2(590, 175), new Vector2(340, 142));
-            Img("Ledge", ledge, S(Gen + "rock_ledge.png"), Vector2.zero, new Vector2(340, 142));
-            r.robotSpot = Node("RobotSpot", ledge, new Vector2(0, 45), new Vector2(10, 10));
-            Image robot = Img("Robot", r.robotSpot, S(Reused + "StrandedRobot.png"), Vector2.zero, new Vector2(200, 160));
-            robot.rectTransform.pivot = new Vector2(0.5f, 0.02f);
-            r.robot = robot.rectTransform;
+            // The robot waits on a wall shelf; it is the rigged Build_A_Bot shown through a RenderTexture.
+            RectTransform ledge = Node("RobotLedge", workshop, new Vector2(RobotX, 150), new Vector2(260, 108));
+            Img("Ledge", ledge, S(Final + "robot_shelf.png"), new Vector2(0, -9), new Vector2(260, 108));
+            r.robotSpot = Node("RobotSpot", ledge, new Vector2(0, 16), new Vector2(10, 10));
+            r.robot = BuildRobot(r.robotSpot, r);
 
-            r.ledgeStop = Node("LedgeStop", workshop, new Vector2(600, -100), new Vector2(10, 10));
+        }
+
+        // ---- Rigged robot: prefab on its own layer far from the UI, a camera renders it into a RenderTexture shown by a RawImage ----
+        private const float RobotViewSize = 190f;   // RawImage box (square, like the texture)
+        // Right-hand side: the truck parks under the robot's shelf; the robot jumps straight down onto its roof.
+        private const float TruckX = 590f, TruckWidth = 700f;
+        private static float RobotX => TruckX + (894.5f - 641f) * TruckWidth / 1282f;
+        // Left-hand side: conveyor, shutter, crane and the LOWER button share one x.
+        private const float BeltX = -360f, BeltDrop = -50f;
+        private const float RobotCamSize = 12f;     // ortho half-height in rig units (the rig is ~21 units tall)
+        private static readonly Vector3 RigOrigin = new Vector3(5000f, 0f, 0f);
+
+        private static RectTransform BuildRobot(Transform spot, Refs r)
+        {
+            int layer = EnsureLayer(RobotLayerName);
+            RenderTexture rt = RobotTexture();
+            RuntimeAnimatorController controller = BuildRobotController();
+
+            GameObject others = FindRoot("Others") ?? new GameObject("Others");
+            Transform oldRig = others.transform.Find("RobotRig");
+            if (oldRig != null) Object.DestroyImmediate(oldRig.gameObject);
+            var rigRoot = new GameObject("RobotRig").transform;
+            rigRoot.SetParent(others.transform, false);
+            rigRoot.position = RigOrigin;
+            var bot = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(RobotPrefab), rigRoot);
+            bot.transform.localPosition = Vector3.zero;
+            var animator = bot.GetComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            r.robotChar = bot.AddComponent<RobotCharacter>();
+            Bind(r.robotChar, ("animator", animator));
+
+            var camGo = new GameObject("RobotRigCamera");
+            camGo.transform.SetParent(rigRoot, false);
+            camGo.transform.localPosition = new Vector3(0f, RobotCamSize - 0.8f, -50f);
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = RobotCamSize;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            cam.cullingMask = 1 << layer;
+            cam.targetTexture = rt;
+            cam.depth = -10;
+            foreach (Transform t in rigRoot.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+            foreach (Camera c in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (c != cam) c.cullingMask &= ~(1 << layer);
+
+            var go = new GameObject("Robot", typeof(RectTransform), typeof(RawImage));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(spot, false);
+            rect.sizeDelta = new Vector2(RobotViewSize, RobotViewSize);
+            // feet sit 0.8 rig units above the bottom of the camera view
+            rect.pivot = new Vector2(0.5f, 0.8f / (RobotCamSize * 2f));
+            rect.anchoredPosition = Vector2.zero;
+            var raw = go.GetComponent<RawImage>();
+            raw.texture = rt;
+            raw.raycastTarget = false;
+            return rect;
+        }
+
+        private static int EnsureLayer(string name)
+        {
+            int existing = LayerMask.NameToLayer(name);
+            if (existing >= 0) return existing;
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var layers = tagManager.FindProperty("layers");
+            for (int i = 8; i < layers.arraySize; i++)
+            {
+                var e = layers.GetArrayElementAtIndex(i);
+                if (string.IsNullOrEmpty(e.stringValue)) { e.stringValue = name; tagManager.ApplyModifiedPropertiesWithoutUndo(); return i; }
+            }
+            Debug.LogError("No free layer for " + name);
+            return 0;
+        }
+
+        private static RenderTexture RobotTexture()
+        {
+            EnsureFolder(RobotFolder);
+            string path = RobotFolder + "/RobotRig.renderTexture";
+            var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
+            if (rt == null)
+            {
+                rt = new RenderTexture(512, 512, 16, RenderTextureFormat.ARGB32) { name = "RobotRig", antiAliasing = 2 };
+                AssetDatabase.CreateAsset(rt, path);
+            }
+            return rt;
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
+        }
+
+        // Idle / Sad / Lose are keyed on the rig's own bones (the package only ships RobotDance1).
+        private const string BodyBone = "Base_Bone/Body_Bone", FaceBone = "Base_Bone/Body_Bone/Face_Bone",
+            RArm = "Base_Bone/Body_Bone/Face_Bone/RightArm_Bone", LArm = "Base_Bone/Body_Bone/Face_Bone/LeftArm_Bone";
+
+        private static RuntimeAnimatorController BuildRobotController()
+        {
+            EnsureFolder(RobotFolder);
+            AnimationClip idle = SaveClip("RobotIdle", true, c =>
+            {
+                Rot(c, BodyBone, (0f, 359.34f), (1f, 357.6f), (2f, 361.1f), (3f, 359.34f));
+                Rot(c, FaceBone, (0f, 359.97f), (1f, 363f), (2f, 357f), (3f, 359.97f));
+                Rot(c, RArm, (0f, 145.38f), (1.5f, 150f), (3f, 145.38f));
+                Rot(c, LArm, (0f, 214.69f), (1.5f, 210f), (3f, 214.69f));
+                Pos(c, BodyBone, (0f, 0.62f), (0.75f, 0.45f), (1.5f, 0.62f), (2.25f, 0.45f), (3f, 0.62f));
+            });
+            AnimationClip sad = SaveClip("RobotSad", false, c =>
+            {
+                Rot(c, FaceBone, (0f, 359.97f), (0.12f, 370f), (0.28f, 350f), (0.44f, 368f), (0.6f, 352f), (0.8f, 359.97f));
+                Rot(c, RArm, (0f, 145.38f), (0.3f, 160f), (0.8f, 145.38f));
+                Rot(c, LArm, (0f, 214.69f), (0.3f, 200f), (0.8f, 214.69f));
+            });
+            AnimationClip lose = SaveClip("RobotLose", false, c =>
+            {
+                Rot(c, BodyBone, (0f, 359.34f), (0.8f, 353f));
+                Rot(c, FaceBone, (0f, 359.97f), (0.5f, 348f), (0.8f, 344f));
+                Rot(c, RArm, (0f, 145.38f), (0.8f, 172f));
+                Rot(c, LArm, (0f, 214.69f), (0.8f, 190f));
+                Pos(c, BodyBone, (0f, 0.62f), (0.8f, 0.05f));
+            });
+            var dance = AssetDatabase.LoadAssetAtPath<AnimationClip>(RobotDanceClip);
+
+            string path = RobotFolder + "/RobotRescueBot.controller";
+            AssetDatabase.DeleteAsset(path);
+            var ctrl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+            foreach (string p in new[] { "Idle", "Dance", "Sad", "Lose" }) ctrl.AddParameter(p, AnimatorControllerParameterType.Trigger);
+            var sm = ctrl.layers[0].stateMachine;
+            var sIdle = sm.AddState("Idle"); sIdle.motion = idle;
+            var sDance = sm.AddState("Dance"); sDance.motion = dance;
+            var sSad = sm.AddState("Sad"); sSad.motion = sad;
+            var sLose = sm.AddState("Lose"); sLose.motion = lose;
+            sm.defaultState = sIdle;
+            foreach (var (state, trig) in new[] { (sIdle, "Idle"), (sDance, "Dance"), (sSad, "Sad"), (sLose, "Lose") })
+            {
+                var t = sm.AddAnyStateTransition(state);
+                t.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0f, trig);
+                t.duration = 0.12f; t.canTransitionToSelf = false; t.hasExitTime = false;
+            }
+            var back = sSad.AddTransition(sIdle);
+            back.hasExitTime = true; back.exitTime = 1f; back.duration = 0.15f;
+            AssetDatabase.SaveAssets();
+            return ctrl;
+        }
+
+        private static AnimationClip SaveClip(string name, bool loop, System.Action<AnimationClip> fill)
+        {
+            string path = RobotFolder + "/" + name + ".anim";
+            AssetDatabase.DeleteAsset(path);
+            var clip = new AnimationClip { name = name, frameRate = 60 };
+            fill(clip);
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = loop;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            AssetDatabase.CreateAsset(clip, path);
+            return clip;
+        }
+
+        private static void Rot(AnimationClip c, string bone, params (float t, float v)[] keys) => Curve(c, bone, "localEulerAnglesRaw.z", keys);
+        private static void Pos(AnimationClip c, string bone, params (float t, float v)[] keys) => Curve(c, bone, "m_LocalPosition.x", keys);
+        private static void Curve(AnimationClip c, string bone, string prop, (float t, float v)[] keys)
+        {
+            var curve = new AnimationCurve();
+            foreach (var k in keys) curve.AddKey(new Keyframe(k.t, k.v));
+            for (int i = 0; i < curve.length; i++) AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
+            for (int i = 0; i < curve.length; i++) AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
+            c.SetCurve(bone, typeof(Transform), prop, curve);
         }
 
         private static void BuildRepairPanel(Refs r)
         {
             // The panel hugs its slots (1-4 parts) instead of leaving an empty pill.
-            Image panel = Sliced("RepairPanel", r.playArea, S(PanelFrame), new Vector2(690, 5), new Vector2(300, 150), 2f);
+            // Repair list sits top-centre above the crane rail, between the back button and the timer (80 % size).
+            Image panel = Sliced("RepairPanel", r.playArea, S(PanelFrame), new Vector2(-60, 462), new Vector2(300, 150), 2f);
+            panel.rectTransform.localScale = Vector3.one * 0.8f;
             panel.color = new Color(1f, 1f, 1f, 0.95f);
             r.repairGroup = panel.gameObject.AddComponent<CanvasGroup>();
             r.stepsParent = panel.rectTransform;
@@ -380,86 +570,75 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void BuildVehicle(Refs r)
         {
-            Sprite vehicleSprite = S(Reused + "RescueVehicle.png");
-            Vector2 size = Fit(vehicleSprite, new Vector2(460, 460));
-            r.vehicleRoot = Node("Vehicle", r.playArea, new Vector2(650, -305), size);
+            // Truck body (Truck_WO_Tyre, 1282 x 727) + separate spinning tyres (270 px at x 346 / 974, y 742 of a
+            // 1282 x 877 stack). The cargo panel (x 552-1237, y 114-459) holds the grey part cut-outs, centred.
+            const float width = TruckWidth, k = width / 1282f;
+            Vector2 size = new Vector2(width, 877f * k);
+            r.vehicleRoot = Node("Vehicle", r.playArea, new Vector2(TruckX, -490f + size.y * 0.5f), size);
             r.vehicle = r.vehicleRoot.gameObject.AddComponent<VehicleRig>();
             RectTransform body = Stretch(Node("Body", r.vehicleRoot));
+            body.pivot = new Vector2(0.5f, 0f); // squash from the ground up
 
-            Image arm = Img("Arm", body, S(Gen + "vehicle_arm.png"), new Vector2(70, 102), new Vector2(46, 184));
-            arm.rectTransform.pivot = new Vector2(0.5f, 0f);
-            arm.rectTransform.anchoredPosition = new Vector2(70, 10);
-            arm.type = Image.Type.Filled;
-            arm.fillMethod = Image.FillMethod.Vertical;
-            arm.fillOrigin = (int)Image.OriginVertical.Bottom;
-            Image winch = Img("Winch", body, S(Gen + "vehicle_winch.png"), new Vector2(-150, 112), new Vector2(84, 84));
-            Img("VehicleImage", body, vehicleSprite, Vector2.zero, size);
-            // Wheel overlays sit on the drawn wheels (measured on the cropped vehicle image).
-            float k = size.x / vehicleSprite.rect.width;
-            Vector2 back = new Vector2((221 - vehicleSprite.rect.width * 0.5f) * k, (vehicleSprite.rect.height * 0.5f - 535) * k);
-            Vector2 front = new Vector2((733 - vehicleSprite.rect.width * 0.5f) * k, back.y);
-            float wheelSize = 195 * k;
-            Image wheelBack = Img("WheelBack", body, S(Gen + "vehicle_wheel.png"), back, new Vector2(wheelSize, wheelSize));
-            Image wheelFront = Img("WheelFront", body, S(Gen + "vehicle_wheel.png"), front, new Vector2(wheelSize, wheelSize));
+            Vector2 P(float x, float y) => new Vector2((x - 641f) * k, (877f * 0.5f - y) * k);
+            Image wheelFront = Img("WheelFront", body, S(Final + "tyre_front.png"), P(346, 742), new Vector2(270, 270) * k);
+            Image wheelBack = Img("WheelBack", body, S(Final + "tyre_rear.png"), P(974, 742), new Vector2(270, 270) * k);
+            Img("VehicleImage", body, S(Final + "truck_body.png"), P(641, 363.5f), new Vector2(1282, 727) * k);
 
-            RectTransform fit = Node("FitPoints", body);
-            RectTransform axle = Node("AxlePoint", fit, new Vector2(-12, back.y - 18), new Vector2(120, 60));
-            RectTransform gear = Node("GearPoint", fit, new Vector2(-150, 112), new Vector2(76, 76));
-            RectTransform bracket = Node("BracketPoint", fit, new Vector2(70, 112), new Vector2(70, 70));
-            RectTransform bolt = Node("BoltPoint", fit, new Vector2(110, 122), new Vector2(52, 52));
-            RectTransform seat = Node("RobotSeat", body, new Vector2(-10, size.y * 0.5f), new Vector2(10, 10));
+            RectTransform slotArea = Node("PartSlots", body, P(894.5f, 286.5f), new Vector2(685, 345) * k);
+            RectTransform seat = Node("RobotSeat", body, P(894.5f, 40), new Vector2(10, 10));
 
-            Bind(r.vehicle, ("body", body), ("winch", winch.rectTransform), ("arm", arm), ("robotSeat", seat),
-                ("axlePoint", axle), ("gearPoint", gear), ("bracketPoint", bracket), ("boltPoint", bolt));
+            Bind(r.vehicle, ("body", body), ("robotSeat", seat), ("slotArea", slotArea));
             BindArray(r.vehicle, "wheels", wheelBack.rectTransform, wheelFront.rectTransform);
         }
 
         private static void BuildConveyor(Refs r)
         {
-            RectTransform conveyor = Node("Conveyor", r.playArea, new Vector2(-220, -250), new Vector2(1200, 300));
-            Image belt = Img("Belt", conveyor, S(Gen + "conveyor_belt.png"), new Vector2(0, -20), new Vector2(1180, 220));
+            // Layered conveyor from Assets_RobotRescue/Conveyor Belt (back rim, belt surface, front body with legs, two
+            // end rollers), stacked like "Conveyor Belt.png". Coordinates are in pixels of that 1920 x 509 stack.
+            RectTransform conveyor = Node("Conveyor", r.playArea, new Vector2(BeltX, -190 + BeltDrop), new Vector2(1200, 300));
+            const float bk = 1040f / 1920f, stackHalf = 509f * 0.5f;
+            RectTransform belt = Node("Belt", conveyor, new Vector2(0, -27), new Vector2(1040, 509f * bk));
             r.beltVisual = belt.gameObject;
-            Img("LegLeft", belt.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(-360, -130), new Vector2(45, 120)).transform.SetAsFirstSibling();
-            Img("LegRight", belt.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(360, -130), new Vector2(45, 120)).transform.SetAsFirstSibling();
-            Image rollerL = Img("RollerLeft", belt.rectTransform, S(Gen + "vehicle_wheel.png"), new Vector2(-490, 0), new Vector2(118, 118));
-            Image rollerR = Img("RollerRight", belt.rectTransform, S(Gen + "vehicle_wheel.png"), new Vector2(490, 0), new Vector2(118, 118));
+            Vector2 P(float x, float y) => new Vector2((x - 960f) * bk, (stackHalf - y) * bk);
+            Img("BackRim", belt, S(Final + "conveyor_back.png"), P(960, 28), new Vector2(1707, 56) * bk);
+            Img("Surface", belt, S(Final + "conveyor_surface.png"), P(960, 107.5f), new Vector2(1876, 183) * bk);
+            Img("Body", belt, S(Final + "conveyor_front.png"), P(960, 327.5f), new Vector2(1920, 363) * bk);
+            Image rollerL = Img("RollerLeft", belt, S(Final + "conveyor_roller_rear.png"), P(112, 299), new Vector2(160, 160) * bk);
+            Image rollerR = Img("RollerRight", belt, S(Final + "conveyor_roller_front.png"), P(1806, 299), new Vector2(160, 160) * bk);
             r.rollers = new[] { rollerL.rectTransform, rollerR.rectTransform };
+            // Direction chevrons and the warning lights sit on the blue body, so the belt surface stays clear for the parts.
+            float bandY = P(0, 256).y;
             var chevrons = new List<RectTransform>();
-            foreach (float x in new[] { -300f, 0f, 300f })
-                chevrons.Add(Img("Chevron", belt.rectTransform, S(Gen + "chevron.png"), new Vector2(x, -52), new Vector2(84, 68)).rectTransform);
+            foreach (float x in new[] { -270f, 0f, 270f })
+                chevrons.Add(Img("Chevron", belt, S(Gen + "chevron.png"), new Vector2(x, bandY), new Vector2(52, 42)).rectTransform);
             r.chevrons = chevrons.ToArray();
             var lights = new List<Image>();
-            foreach (float x in new[] { -150f, 150f })
-            {
-                Img("LightGlow", belt.rectTransform, S(Gen + "light_glow.png"), new Vector2(x, -52), new Vector2(80, 80)).color = new Color(1f, 0.7f, 0.1f, 0.45f);
-                lights.Add(Img("WarningLight", belt.rectTransform, S(Gen + "light_bulb.png"), new Vector2(x, -52), new Vector2(44, 44)));
-            }
+            foreach (float x in new[] { -135f, 135f })
+                lights.Add(Img("WarningLight", belt, S(Final + "lightpanel_round.png"), new Vector2(x, bandY), new Vector2(26, 26)));
             r.warningLights = lights.ToArray();
 
-            Image workTray = Img("Tray", conveyor, S(Gen + "work_tray.png"), new Vector2(0, 60), new Vector2(1000, 240));
+            Image workTray = Img("Tray", conveyor, S(Final + "work_tray.png"), new Vector2(0, 2), new Vector2(1000, 343f * 1000f / 1200f));
             r.trayVisual = workTray.gameObject;
-            Img("LegLeft", workTray.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(-400, -160), new Vector2(45, 120)).transform.SetAsFirstSibling();
-            Img("LegRight", workTray.rectTransform, S(Gen + "conveyor_leg.png"), new Vector2(400, -160), new Vector2(45, 120)).transform.SetAsFirstSibling();
 
-            r.itemsLayer = Node("ItemsLayer", conveyor, new Vector2(0, 75), new Vector2(1000, 300));
+            r.itemsLayer = Node("ItemsLayer", conveyor, new Vector2(0, 62), new Vector2(1000, 300));
             r.itemsLayer.gameObject.AddComponent<RectMask2D>();
             // Markers sit in an unmasked layer matching ItemsLayer, so they are never cut at the belt ends.
-            RectTransform markers = Node("Markers", conveyor, new Vector2(0, 75), new Vector2(1000, 300));
+            RectTransform markers = Node("Markers", conveyor, new Vector2(0, 62), new Vector2(1000, 300));
             markers.SetSiblingIndex(r.itemsLayer.GetSiblingIndex());
-            Image marker = Img("LandingMarker", markers, S(Gen + "landing_marker.png"), new Vector2(0, -24), new Vector2(200, 75));
+            Image marker = Img("LandingMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, -24), new Vector2(200, 75));
             marker.color = new Color(1f, 1f, 1f, 0.9f);
             r.landingMarker = marker.rectTransform;
-            Image ghost = Img("GhostMarker", markers, S(Gen + "landing_marker.png"), new Vector2(0, -24), new Vector2(200, 75));
+            Image ghost = Img("GhostMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, -24), new Vector2(200, 75));
             ghost.color = new Color(0.3f, 1f, 0.4f, 1f);
             r.ghostMarker = ghost.rectTransform;
-            Image item = Img("ItemTemplate", r.itemsLayer, S(Gen + "part_gear.png"), new Vector2(0, -10), new Vector2(130, 130));
+            Image item = Img("ItemTemplate", r.itemsLayer, S(Final + "gear_metal.png"), new Vector2(0, -10), new Vector2(130, 130));
             r.itemTemplate = item.gameObject.AddComponent<BeltItem>();
             r.pickupLine = Node("PickupLine", r.itemsLayer, new Vector2(0, 95), new Vector2(10, 4));
         }
 
         private static void BuildShutter(Refs r)
         {
-            RectTransform shutter = Node("Shutter", r.playArea, new Vector2(-220, 30), new Vector2(1180, 192));
+            RectTransform shutter = Node("Shutter", r.playArea, new Vector2(BeltX, 30 + BeltDrop), new Vector2(1180, 192));
             r.shutterRoot = shutter.gameObject;
             Image door = Img("Door", shutter, S(Gen + "shutter_door.png"), Vector2.zero, new Vector2(1080, 150));
             door.type = Image.Type.Filled;
@@ -469,35 +648,39 @@ namespace tmkoc.robotrescue.EditorTools
             Img("PostLeft", shutter, S(Gen + "shutter_post.png"), new Vector2(-564, 0), new Vector2(48, 192));
             Img("PostRight", shutter, S(Gen + "shutter_post.png"), new Vector2(564, 0), new Vector2(48, 192));
 
-            RectTransform indicator = Node("Indicator", shutter, new Vector2(-564, 140), new Vector2(80, 80));
-            Image gaugeBg = Img("GaugeBG", indicator, S(NewUI + "Circle.png"), Vector2.zero, new Vector2(80, 80));
-            gaugeBg.color = new Color(0.1f, 0.14f, 0.24f, 0.6f);
-            Image gauge = Img("GaugeFill", indicator, S(NewUI + "Circle.png"), Vector2.zero, new Vector2(80, 80));
-            gauge.type = Image.Type.Filled;
-            gauge.fillMethod = Image.FillMethod.Radial360;
-            gauge.fillOrigin = (int)Image.Origin360.Top;
-            gauge.fillClockwise = false;
+            // Light panel from Assets_RobotRescue/Shutter light panel, laid out like its _ref image (490 x 897 px):
+            // big lamp (dark ring + bright centre) = open / closed, three dots on the dark plate = time left.
+            const float lk = 84f / 490f;
+            Vector2 L(float x, float y) => new Vector2((x - 245f) * lk, (448.5f - y) * lk);
+            RectTransform indicator = Node("Indicator", shutter, new Vector2(-564, 161), new Vector2(490, 897) * lk);
+            Img("LightPanel", indicator, S(Final + "lightpanel_body.png"), Vector2.zero, new Vector2(490, 897) * lk);
+            Image gauge = Img("LampRing", indicator, S(Final + "lightpanel_round.png"), L(242, 238), new Vector2(324, 324) * lk);
             r.gauge = gauge;
-            r.indicator = Img("Light", indicator, S(Gen + "light_bulb.png"), Vector2.zero, new Vector2(50, 50));
+            r.indicator = Img("Light", indicator, S(Final + "lightpanel_round.png"), L(242, 238), new Vector2(245, 245) * lk);
+            Img("Plate", indicator, S(Final + "lightpanel_plate.png"), L(244, 605), new Vector2(432, 226) * lk);
+            var dots = new List<Image>();
+            foreach (float x in new[] { 119f, 244f, 369f })
+                dots.Add(Img("TimeDot", indicator, S(Final + "lightpanel_round.png"), L(x, 605), new Vector2(104, 104) * lk));
+            r.timeDots = dots.ToArray();
             r.stopLine = Node("StopLine", shutter, new Vector2(0, 75), new Vector2(10, 4));
         }
 
         private static void BuildCrane(Refs r)
         {
-            r.craneRoot = Node("Crane", r.playArea, new Vector2(-220, 0), new Vector2(1240, 1080));
+            r.craneRoot = Node("Crane", r.playArea, new Vector2(BeltX, 0), new Vector2(1240, 1080));
             Image drag = Img("DragArea", r.craneRoot, null, new Vector2(0, 40), new Vector2(1240, 740), raycast: true);
             drag.color = new Color(1f, 1f, 1f, 0f);
             r.dragHandle = drag.gameObject.AddComponent<CraneDragHandle>();
 
-            Img("Rail", r.craneRoot, S(Gen + "crane_rail.png"), new Vector2(0, 340), new Vector2(1200, 44));
-            Image carriage = Img("Carriage", r.craneRoot, S(Gen + "crane_carriage.png"), new Vector2(0, 340), new Vector2(200, 110));
+            Img("Rail", r.craneRoot, S(Final + "rail.png"), new Vector2(0, 340), new Vector2(1200, 127f * 1200f / 1400f));
+            Image carriage = Img("Carriage", r.craneRoot, S(Final + "carriage.png"), new Vector2(0, 340), new Vector2(210, 110));
             r.carriage = carriage.rectTransform;
             Image cable = Img("Cable", r.carriage, null, new Vector2(0, -40), new Vector2(14, 120)); // plain bar: no sprite to stretch
             cable.color = new Color32(70, 80, 100, 255);
             cable.rectTransform.pivot = new Vector2(0.5f, 1f);
             cable.rectTransform.SetAsFirstSibling();
             r.cable = cable.rectTransform;
-            Image magnet = Img("Magnet", r.carriage, S(Gen + "magnet.png"), Vector2.zero, new Vector2(150, 150));
+            Image magnet = Img("Magnet", r.carriage, S(Final + "magnet.png"), Vector2.zero, new Vector2(150, 150));
             magnet.rectTransform.pivot = new Vector2(0.5f, 0f);
             magnet.rectTransform.anchoredPosition = new Vector2(0, -200);
             r.magnet = magnet.rectTransform;
@@ -508,12 +691,12 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void BuildLowerButton(Refs r)
         {
-            Image bg = Img("LowerButton", r.playArea, S(NewUI + "button.png"), new Vector2(-220, -462), new Vector2(360, 150), raycast: true);
+            Image bg = Img("LowerButton", r.playArea, S(NewUI + "button.png"), new Vector2(BeltX, -472), new Vector2(290, 112), raycast: true);
             r.lowerButton = bg.gameObject.AddComponent<Button>();
-            Image arrow = Img("Arrow", bg.rectTransform, S(NewUI + "up-chevron 1.png"), new Vector2(-104, 4), new Vector2(60, 60));
+            Image arrow = Img("Arrow", bg.rectTransform, S(NewUI + "up-chevron 1.png"), new Vector2(-86, 4), new Vector2(48, 48));
             arrow.rectTransform.localEulerAngles = new Vector3(0, 0, 180);
             arrow.color = Ink;
-            Txt("Label", bg.rectTransform, "LOWER", new Vector2(34, 6), new Vector2(220, 90), 56, Ink);
+            Txt("Label", bg.rectTransform, "LOWER", new Vector2(28, 6), new Vector2(190, 76), 46, Ink);
         }
 
         private const float IconSize = 115f;
@@ -561,11 +744,7 @@ namespace tmkoc.robotrescue.EditorTools
             Corner(watch.rectTransform, new Vector2(0f, 0.5f), Vector2.zero);
             r.timerText = Txt("Text", timer, "00:59", Vector2.zero, new Vector2(144, 90), 54, Ink);
             Corner(r.timerText.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 2f));
-
-            // Hint (bottom-left, the emptiest corner): replays the voice guidance + hand demo.
-            Image hint = Img("HintButton", r.hud, S(NewUI + "HintButtonIcon.png"), Vector2.zero, new Vector2(IconSize, IconSize), raycast: true);
-            Corner(hint.rectTransform, new Vector2(0f, 0f), new Vector2(40f, 40f));
-            r.hintButton = hint.gameObject.AddComponent<Button>();
+            // No hint button: the idle tutorial (hand demo after ~10 s without a touch) is the help.
         }
 
         private static void BuildMedalPanel(Transform canvas, Refs r)
@@ -680,7 +859,7 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void WireAll(Refs r, PartCatalog catalog, LevelData[] levels, GameObject mainCanvas)
         {
-            Bind(r.gameManager, ("levelManager", r.levelManager), ("soundManager", r.soundManager), ("missionController", r.mission));
+            Bind(r.gameManager, ("levelManager", r.levelManager), ("soundManager", r.soundManager), ("missionController", r.mission), ("robot", r.robotChar));
             Bind(r.levelManager, ("playSchoolBackButton", r.backButton), ("partCatalog", catalog), ("storyController", r.story), ("timerText", r.timerText));
             BindArray(r.levelManager, "levels", levels);
 
@@ -702,10 +881,11 @@ namespace tmkoc.robotrescue.EditorTools
             SetFloat(r.conveyor, "itemBaseY", -10f);
 
             Bind(r.shutter, ("shutterRoot", r.shutterRoot), ("door", r.door), ("indicatorLight", r.indicator), ("gaugeFill", r.gauge), ("stopLine", r.stopLine));
+            BindArray(r.shutter, "timeDots", r.timeDots);
 
             Bind(r.repair, ("stepsParent", r.stepsParent), ("slotTemplate", r.slotTemplate), ("vehicle", r.vehicle), ("spareTrayContent", r.spareContent), ("flyLayer", r.flyLayer), ("spareTrayRoot", r.spareTray));
 
-            Bind(r.rescue, ("vehicle", r.vehicle), ("vehicleRoot", r.vehicleRoot), ("robot", r.robot), ("robotLedgeSpot", r.robotSpot), ("ledgeStop", r.ledgeStop),
+            Bind(r.rescue, ("vehicle", r.vehicle), ("vehicleRoot", r.vehicleRoot), ("robot", r.robot), ("robotLedgeSpot", r.robotSpot),
                 ("repairPanelGroup", r.repairGroup), ("starBurstParent", r.starParent), ("starTemplate", r.starTemplate), ("medalPanel", r.medalPanel),
                 ("medal", r.medal), ("medalRays", r.medalRays), ("medalTitle", r.medalTitle), ("medalTitleRoot", r.medalTitleRoot));
 

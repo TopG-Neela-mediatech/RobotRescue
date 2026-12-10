@@ -211,6 +211,7 @@ namespace tmkoc.robotrescue
                 sound.PlaySFX(SoundManager.SfxType.Thud);
                 item.Wobble();
                 sound.PlayNoStick();
+                GameManager.Instance.Robot?.PlaySad();
                 lives.OnWrongPick();
             }
             else
@@ -258,6 +259,7 @@ namespace tmkoc.robotrescue
                     break;
                 case RepairManager.Outcome.TooEarly:
                     repairManager.PlayTooEarly();
+                    GameManager.Instance.Robot?.PlaySad();
                     lives.OnWrongPick();
                     yield return magnet.DOShakeAnchorPos(0.35f, new Vector2(12f, 0f), 18).SetLink(gameObject).WaitForCompletion();
                     conveyor.ReturnItem(item, 0.55f);

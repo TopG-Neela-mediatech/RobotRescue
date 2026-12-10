@@ -15,7 +15,7 @@ MonoBehaviour:
   requiredParts: 01000000
   requireOrder: 0
   beltMode: 0
-  beltItems: 060000000100000007000000
+  beltItems: 0a0000000100000009000000
   beltSpeed: 95
   itemSpacing: 280
   reverses: 0

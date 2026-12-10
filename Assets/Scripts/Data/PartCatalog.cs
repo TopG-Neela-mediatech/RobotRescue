@@ -13,7 +13,18 @@ namespace tmkoc.robotrescue
         Washer,
         WoodCube,
         PlasticBall,
-        PlasticCap
+        PlasticCap,
+        // Look-alikes of the repair parts in plastic and wood: same shape, but the magnet can't lift them.
+        AxlePlastic,
+        AxleWood,
+        GearPlastic,
+        GearWood,
+        BracketPlastic,
+        BracketWood,
+        BoltPlastic,
+        BoltWood,
+        WasherPlastic,
+        WasherWood
     }
 
     public enum PartMaterial
@@ -29,6 +40,8 @@ namespace tmkoc.robotrescue
         public PartType type;
         public PartMaterial material;
         public Sprite sprite;
+        [Tooltip("Grey cut-out shown on the truck until this part is fitted (metal parts only).")]
+        public Sprite cutout;
         public Vector2 size = new Vector2(130f, 130f);
 
         // Only steel sticks to the magnet; wood and plastic stay behind.

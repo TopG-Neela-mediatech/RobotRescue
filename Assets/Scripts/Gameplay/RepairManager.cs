@@ -21,7 +21,7 @@ namespace tmkoc.robotrescue
         [SerializeField] private VehicleRig vehicle;
 
         [Header("Spare tray")]
-        [Tooltip("Shown only on levels that have a magnetic part that is not needed (e.g. the washer).")]
+        [Tooltip("Hidden until a magnetic part that is not needed (e.g. the washer) is dropped in.")]
         [SerializeField] private GameObject spareTrayRoot;
         [Tooltip("Has a HorizontalLayoutGroup so spares sit centred in the tray.")]
         [SerializeField] private RectTransform spareTrayContent;
@@ -81,11 +81,10 @@ namespace tmkoc.robotrescue
             }
             RefreshSlotStates();
             vehicle.ResetRig();
+            vehicle.ShowSilhouettes(data, catalog);
 
-            bool hasSpare = false;
-            foreach (PartType p in data.BeltItems)
-                if (catalog.Get(p).IsMagnetic && System.Array.IndexOf(data.RequiredParts, p) < 0) hasSpare = true;
-            if (spareTrayRoot != null) spareTrayRoot.SetActive(hasSpare);
+            // The spare tray only appears when a spare part (e.g. the washer) is actually dropped in.
+            if (spareTrayRoot != null) spareTrayRoot.SetActive(false);
         }
 
         private void RefreshSlotStates()
@@ -125,7 +124,7 @@ namespace tmkoc.robotrescue
             return null;
         }
 
-        // A useful part: its silhouette fills, it flies into the vehicle and a mechanism moves.
+        // A useful part: its repair-panel step ticks, it flies onto its cut-out on the truck and the truck reacts.
         public IEnumerator FitPart(BeltItem item)
         {
             RepairStepSlot slot = FindOpenSlot(item.Type);
@@ -133,10 +132,16 @@ namespace tmkoc.robotrescue
             sound.PlaySFX(SoundManager.SfxType.Correct);
             slot.SetState(RepairStepSlot.State.Done);
 
+            // Throw the part onto its grey cut-out on the truck; it lands exactly over it and replaces it.
             RectTransform fitPoint = vehicle.FitPointFor(item.Type);
             yield return FlyTo(item.Rect, fitPoint, fitPoint.rect.size, 1f);
 
             item.Rect.SetParent(fitPoint, true);
+            item.Rect.anchoredPosition = Vector2.zero;
+            item.Rect.localRotation = Quaternion.identity;
+            vehicle.ClearSilhouette(item.Type);
+            item.Rect.DOPunchScale(Vector3.one * 0.25f, 0.35f, 6, 0.6f).SetLink(item.gameObject);
+            GameManager.Instance.Robot?.PlayDance(1.4f);
             sound.PlaySFX(SoundManager.SfxType.Repair);
             float voice = sound.PlayFitted(item.Type);
             yield return vehicle.PlayMechanism(item.Type);
@@ -157,7 +162,14 @@ namespace tmkoc.robotrescue
             SoundManager sound = GameManager.Instance.SoundManager;
             sound.PlaySFX(SoundManager.SfxType.Spare);
             sound.PlaySpare();
-            if (spareTrayRoot != null) spareTrayRoot.SetActive(true);
+            if (spareTrayRoot != null && !spareTrayRoot.activeSelf)
+            {
+                spareTrayRoot.SetActive(true);
+                Transform tray = spareTrayRoot.transform;
+                tray.DOKill(true);
+                tray.localScale = Vector3.zero;
+                tray.DOScale(1f, 0.3f).SetEase(Ease.OutBack).SetLink(spareTrayRoot);
+            }
             int index = spares.Count;
             Vector2 slotSize = item.Rect.rect.size * spareScale;
             RectTransform target = new GameObject("SpareSlot_" + index, typeof(RectTransform)).GetComponent<RectTransform>();
