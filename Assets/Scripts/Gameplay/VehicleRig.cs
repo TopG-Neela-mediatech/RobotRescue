@@ -108,6 +108,10 @@ namespace tmkoc.robotrescue
             img.color = info.cutout != null ? Color.white : new Color(0.7f, 0.7f, 0.7f, 1f);
             img.preserveAspect = true;
             img.raycastTarget = false;
+            // Cut-outs pop in one by one, then softly breathe: "fill me".
+            rt.localScale = Vector3.zero;
+            rt.DOScale(1f, 0.35f).SetEase(Ease.OutBack).SetDelay(0.3f + (slotArea.childCount - 1) * 0.1f).SetLink(go);
+            img.DOFade(0.6f, 0.9f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetDelay(0.8f).SetLink(go);
             return slot;
         }
 

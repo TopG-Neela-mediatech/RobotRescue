@@ -122,7 +122,7 @@ namespace tmkoc.robotrescue
                 Vector2 end = LocalPoint(parent, new Vector3(aimWorldX, crane.Carriage.position.y, 0f)) + handOffset;
                 Vector2 button = LocalPoint(parent, crane.LowerButtonRect.position) + handOffset;
 
-                ShowGhost(aimWorldX);
+                ShowGhost(aimWorldX, target);
                 hand.gameObject.SetActive(true);
                 hand.localScale = Vector3.one;
                 hand.anchoredPosition = start + new Vector2(0f, -80f);
@@ -160,13 +160,23 @@ namespace tmkoc.robotrescue
             return best;
         }
 
-        private void ShowGhost(float worldX)
+        // Same framing as the crane's landing marker: sized to the target part, centred on it, kept on the belt.
+        private void ShowGhost(float worldX, BeltItem target)
         {
             if (ghostMarker == null) return;
             RectTransform parent = (RectTransform)ghostMarker.parent;
-            Vector2 p = ghostMarker.anchoredPosition;
-            p.x = parent.InverseTransformPoint(new Vector3(worldX, 0f, 0f)).x;
-            ghostMarker.anchoredPosition = p;
+            Vector2 size = ghostMarker.sizeDelta;
+            float y = ghostMarker.anchoredPosition.y;
+            if (target != null)
+            {
+                Vector2 itemSize = target.Rect.rect.size * (target.Rect.lossyScale.x / Mathf.Max(0.0001f, parent.lossyScale.x));
+                size = new Vector2(Mathf.Max(itemSize.x + 36f, 140f), Mathf.Max(itemSize.y + 25f, 75f));
+                y = parent.InverseTransformPoint(target.Rect.TransformPoint(target.Rect.rect.center)).y;
+            }
+            float half = parent.rect.width * 0.5f - size.x * 0.5f;
+            float x = Mathf.Clamp(parent.InverseTransformPoint(new Vector3(worldX, 0f, 0f)).x, -half, half);
+            ghostMarker.sizeDelta = size;
+            ghostMarker.anchoredPosition = new Vector2(x, y);
             ghostMarker.gameObject.SetActive(true);
             ghostMarker.DOKill(true);
             ghostMarker.localScale = Vector3.one;

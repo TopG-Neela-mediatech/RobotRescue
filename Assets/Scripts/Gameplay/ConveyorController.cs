@@ -42,6 +42,9 @@ namespace tmkoc.robotrescue
         private Coroutine reverseRoutine;
         private Tween speedTween;
         private const string WarningId = "BeltWarning";
+        [Tooltip("Average seconds between metal glints.")]
+        [SerializeField] private float shineInterval = 1.6f;
+        private float shineTimer = 1f;
 
         public float Direction => direction;
         public float CurrentSpeed => running && level != null && level.BeltMode == BeltMode.Moving ? level.BeltSpeed * speedMultiplier * direction : 0f;
@@ -90,6 +93,9 @@ namespace tmkoc.robotrescue
                 item.Rect.anchoredPosition = new Vector2(x, itemBaseY);
                 items.Add(item);
                 ApplyEdgeFade(item);
+                // Parts pop onto the belt one after another at the start of the level.
+                item.Rect.localScale = Vector3.zero;
+                item.Rect.DOScale(1f, 0.4f).SetEase(Ease.OutBack).SetDelay(0.15f + i * 0.07f).SetLink(item.gameObject);
             }
             direction = 1f;
             ApplyDirectionVisuals();
@@ -121,6 +127,7 @@ namespace tmkoc.robotrescue
 
         private void Update()
         {
+            UpdateShine();
             if (!running || level == null || level.BeltMode != BeltMode.Moving) return;
             float dx = CurrentSpeed * Time.deltaTime;
             if (Mathf.Approximately(dx, 0f)) return;
@@ -132,6 +139,23 @@ namespace tmkoc.robotrescue
                 ApplyEdgeFade(item);
             }
             foreach (RectTransform r in rollers) r.Rotate(0f, 0f, -dx * 1.2f);
+        }
+
+        // Metal is shiny: now and then a visible steel part glints.
+        private void UpdateShine()
+        {
+            if (level == null || items.Count == 0 || UiFx.Instance == null) return;
+            shineTimer -= Time.deltaTime;
+            if (shineTimer > 0f) return;
+            shineTimer = Random.Range(shineInterval * 0.7f, shineInterval * 1.3f);
+            int start = Random.Range(0, items.Count);
+            for (int n = 0; n < items.Count; n++)
+            {
+                BeltItem item = items[(start + n) % items.Count];
+                if (!item.IsMagnetic || !IsVisible(item, 120f) || item.Rect.localScale.x < 0.9f) continue;
+                UiFx.Instance.Shine(item.Rect.TransformPoint(item.Rect.rect.center), Mathf.Min(item.Rect.rect.width, 160f));
+                return;
+            }
         }
 
         private float Wrap(float x)

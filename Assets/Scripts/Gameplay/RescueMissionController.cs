@@ -144,11 +144,7 @@ namespace tmkoc.robotrescue
             while (crane.IsBusy) yield return null;
             yield return new WaitForSeconds(0.4f);
 
-            yield return rescue.Play();
-            if (GameManager.Instance.LevelManager.IsLastLevel)
-            {
-                yield return rescue.ShowMedal();
-            }
+            yield return rescue.Play(GameManager.Instance.LevelManager.IsLastLevel);
             flowRoutine = null;
             GameManager.Instance.InvokeLevelWin();
         }

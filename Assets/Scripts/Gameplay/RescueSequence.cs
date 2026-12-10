@@ -1,13 +1,12 @@
 using System.Collections;
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace tmkoc.robotrescue
 {
-    // End of every level: the repaired truck stays parked and the robot jumps down from its shelf onto the roof.
-    // After the final mission the Magnetic Rescue Hero medal is awarded.
+    // End of every level: the repaired truck stays parked and the robot jumps down from its shelf onto the roof,
+    // leaving a sparkle trail, kicking up dust on landing and celebrating with stars and confetti.
+    // The final mission ends the same way (bigger confetti and the final outro line); there is no medal screen.
     public class RescueSequence : MonoBehaviour
     {
         [Header("Actors")]
@@ -17,20 +16,6 @@ namespace tmkoc.robotrescue
         [SerializeField] private RectTransform robotLedgeSpot;
         [SerializeField] private CanvasGroup repairPanelGroup;
 
-        [Header("Celebration")]
-        [SerializeField] private RectTransform starBurstParent;
-        [SerializeField] private Image starTemplate;
-        [SerializeField] private int starCount = 12;
-
-        [Header("Medal")]
-        [SerializeField] private CanvasGroup medalPanel;
-        [SerializeField] private RectTransform medal;
-        [SerializeField] private RectTransform medalRays;
-        [SerializeField] private TextMeshProUGUI medalTitle;
-        [Tooltip("Ribbon holding the title; scaled in as one piece.")]
-        [SerializeField] private RectTransform medalTitleRoot;
-        [SerializeField] private float medalMinDisplay = 4f;
-
         [Header("Timing")]
         [SerializeField] private float jumpDuration = 0.9f;
         [SerializeField] private float jumpHeight = 140f;
@@ -38,12 +23,7 @@ namespace tmkoc.robotrescue
         private Vector2 vehicleHome;
         private bool homeCaptured;
 
-        private void Awake()
-        {
-            CaptureHome();
-            starTemplate.gameObject.SetActive(false);
-            medalPanel.gameObject.SetActive(false);
-        }
+        private void Awake() => CaptureHome();
 
         private void CaptureHome()
         {
@@ -64,26 +44,25 @@ namespace tmkoc.robotrescue
             robot.localScale = Vector3.one;
             robot.localRotation = Quaternion.identity;
             repairPanelGroup.alpha = 1f;
-            medalPanel.gameObject.SetActive(false);
-            for (int i = starBurstParent.childCount - 1; i >= 0; i--)
-            {
-                GameObject child = starBurstParent.GetChild(i).gameObject;
-                if (child != starTemplate.gameObject) Destroy(child);
-            }
+            UiFx.Instance?.Clear();
         }
 
-        public IEnumerator Play()
+        public IEnumerator Play(bool finalMission)
         {
             SoundManager sound = GameManager.Instance.SoundManager;
+            UiFx fx = UiFx.Instance;
             repairPanelGroup.DOFade(0f, 0.3f).SetLink(gameObject);
             float rescueVoice = sound.PlayRescue();
             float voiceEnds = Time.time + Mathf.Max(0f, rescueVoice);
 
-            // The robot hops off its shelf and lands on the truck's roof.
-            yield return new WaitForSeconds(0.35f);
+            // The robot crouches, hops off its shelf with a sparkle trail and lands on the truck's roof.
+            yield return new WaitForSeconds(0.2f);
+            yield return robot.DOScale(new Vector3(1.08f, 0.9f, 1f), 0.15f).SetEase(Ease.OutQuad).SetLink(gameObject).WaitForCompletion();
             robot.SetParent(vehicle.RobotSeat, true);
-            robot.localScale = Vector3.one;
+            robot.DOScale(Vector3.one, 0.25f).SetEase(Ease.OutBack).SetLink(gameObject);
+            fx?.Follow(robot, jumpDuration, UiFx.Sun, new Color(1f, 0.6f, 0.9f, 0f), 46f, 0.02f);
             yield return robot.DOJumpAnchorPos(Vector2.zero, jumpHeight, 1, jumpDuration).SetEase(Ease.InOutSine).SetLink(gameObject).WaitForCompletion();
+            fx?.Landing(vehicle.RobotSeat.position, 200f);
             vehicle.PlayLanding();
             robot.DOPunchScale(new Vector3(0.12f, -0.12f, 0f), 0.35f, 6, 0.5f).SetLink(gameObject);
             sound.PlaySFX(SoundManager.SfxType.Engine);
@@ -91,59 +70,22 @@ namespace tmkoc.robotrescue
 
             sound.PlaySFX(SoundManager.SfxType.Cheer);
             GameManager.Instance.Robot?.PlayDance();
-            StarBurst(robot.position);
+            fx?.Celebrate(robot.position);
+            fx?.Confetti(finalMission ? 1f : 0.6f);
             robot.DOJumpAnchorPos(Vector2.zero, 40f, 2, 0.8f).SetLink(gameObject);
+            if (finalMission) StartCoroutine(SecondVolley());
 
             while (Time.time < voiceEnds || sound.IsVoicePlaying) yield return null;
-            float outro = sound.PlayLevelOutro();
+            // Final mission: the closing line of the whole game instead of a level outro.
+            float outro = finalMission ? sound.PlayFinalOutro() : sound.PlayLevelOutro();
             yield return new WaitForSeconds(Mathf.Max(1.2f, outro));
         }
 
-        public IEnumerator ShowMedal()
+        private IEnumerator SecondVolley()
         {
-            SoundManager sound = GameManager.Instance.SoundManager;
-            medalPanel.gameObject.SetActive(true);
-            medalPanel.alpha = 0f;
-            medal.localScale = Vector3.zero;
-            TitleRoot.localScale = Vector3.zero;
-            medalPanel.DOFade(1f, 0.3f).SetLink(gameObject);
-            medalRays.DOKill();
-            medalRays.DORotate(new Vector3(0f, 0f, -360f), 8f, RotateMode.FastBeyond360).SetEase(Ease.Linear)
-                .SetLoops(-1, LoopType.Incremental).SetLink(medalRays.gameObject);
-            yield return medal.DOScale(1f, 0.7f).SetEase(Ease.OutBack).SetLink(gameObject).WaitForCompletion();
-            TitleRoot.DOScale(1f, 0.4f).SetEase(Ease.OutBack).SetLink(gameObject);
-            medal.DOScale(1.06f, 0.6f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(medal.gameObject);
-            sound.PlaySFX(SoundManager.SfxType.Cheer);
-            StarBurst(medal.position);
-
-            float voice = sound.PlayFinalOutro();
-            yield return new WaitForSeconds(Mathf.Max(medalMinDisplay, voice + 0.5f));
-
-            medal.DOKill();
-            medalRays.DOKill();
-            yield return medalPanel.DOFade(0f, 0.3f).SetLink(gameObject).WaitForCompletion();
-            medalPanel.gameObject.SetActive(false);
-        }
-
-        private Transform TitleRoot => medalTitleRoot != null ? medalTitleRoot : medalTitle.transform;
-
-        private void StarBurst(Vector3 worldCentre)
-        {
-            for (int i = 0; i < starCount; i++)
-            {
-                Image star = Instantiate(starTemplate, starBurstParent);
-                star.gameObject.SetActive(true);
-                RectTransform rt = star.rectTransform;
-                rt.position = worldCentre;
-                rt.localScale = Vector3.one * Random.Range(0.5f, 1f);
-                float angle = i * Mathf.PI * 2f / starCount + Random.Range(-0.2f, 0.2f);
-                Vector2 to = rt.anchoredPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Random.Range(180f, 320f);
-                float d = Random.Range(0.7f, 1f);
-                rt.DOAnchorPos(to, d).SetEase(Ease.OutQuad).SetLink(star.gameObject);
-                rt.DORotate(new Vector3(0f, 0f, Random.Range(-360f, 360f)), d, RotateMode.FastBeyond360).SetLink(star.gameObject);
-                star.DOFade(0f, d).SetEase(Ease.InQuad).SetDelay(0.2f).SetLink(star.gameObject)
-                    .OnComplete(() => Destroy(star.gameObject));
-            }
+            yield return new WaitForSeconds(1.1f);
+            UiFx.Instance?.Confetti(1f);
+            UiFx.Instance?.Celebrate(vehicleRoot.position);
         }
     }
 }

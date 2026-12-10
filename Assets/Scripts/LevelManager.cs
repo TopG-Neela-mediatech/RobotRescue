@@ -76,7 +76,7 @@ namespace tmkoc.robotrescue
         {
             GameManager.Instance.SoundManager.PlayBGM();
         }
-        // The rescue (and the medal after the final mission) has already played; save, then show the Playschool win pop-up.
+        // The rescue celebration has already played; save, then show the Playschool win pop-up (game-end panel after the last mission).
         private void OnLevelWin()
         {
             StopTimer();

@@ -131,15 +131,18 @@ namespace tmkoc.robotrescue
             SoundManager sound = GameManager.Instance.SoundManager;
             sound.PlaySFX(SoundManager.SfxType.Correct);
             slot.SetState(RepairStepSlot.State.Done);
+            UiFx.Instance?.Tick(slot.transform.position);
 
             // Throw the part onto its grey cut-out on the truck; it lands exactly over it and replaces it.
             RectTransform fitPoint = vehicle.FitPointFor(item.Type);
+            UiFx.Instance?.Follow(item.Rect, flyDuration, UiFx.Sun, new Color(1f, 0.6f, 0.2f, 0f));
             yield return FlyTo(item.Rect, fitPoint, fitPoint.rect.size, 1f);
 
             item.Rect.SetParent(fitPoint, true);
             item.Rect.anchoredPosition = Vector2.zero;
             item.Rect.localRotation = Quaternion.identity;
             vehicle.ClearSilhouette(item.Type);
+            UiFx.Instance?.Fit(fitPoint.TransformPoint(fitPoint.rect.center), Mathf.Max(fitPoint.rect.width, fitPoint.rect.height));
             item.Rect.DOPunchScale(Vector3.one * 0.25f, 0.35f, 6, 0.6f).SetLink(item.gameObject);
             GameManager.Instance.Robot?.PlayDance(1.4f);
             sound.PlaySFX(SoundManager.SfxType.Repair);
@@ -177,8 +180,11 @@ namespace tmkoc.robotrescue
             target.sizeDelta = slotSize;
             spares.Add(target.gameObject);
             LayoutRebuilder.ForceRebuildLayoutImmediate(spareTrayContent);
+            UiFx.Instance?.Follow(item.Rect, flyDuration, UiFx.Sky, new Color(0.45f, 0.85f, 1f, 0f), 34f);
             yield return FlyTo(item.Rect, target, slotSize, 1f);
             item.Rect.SetParent(target, true);
+            UiFx.Instance?.Spare(target.position);
+            item.Rect.DOPunchScale(Vector3.one * 0.2f, 0.3f, 6, 0.6f).SetLink(item.gameObject);
         }
 
         // Too early in Levels 3-5: the current target pulses and the guide repeats its name.

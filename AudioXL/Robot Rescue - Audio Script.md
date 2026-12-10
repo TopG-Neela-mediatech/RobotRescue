@@ -29,9 +29,9 @@ MainCanvas                 Canvas + CanvasScaler (1920x1080, match height) + Tab
     Shutter                door, posts, indicator light + gauge
     Crane                  DragArea, Rail, Carriage/Cable + Magnet
     LowerButton
-    FlyLayer, StarBurst, TutorialHand
+    FlyLayer, TutorialHand
+  FxLayer                  pooled UI particles (UiFx): sparks, stars, puffs, trails, confetti
   HUD                      SafeAreaFitter: PlayschoolBackButton, TimerPill, LivesPill (NewUI icons; no hint button, the idle tutorial is the help)
-  MedalPanel               Magnetic Rescue Hero medal (after the final mission)
 StoryCanvas_Root           opening story (first launch only)
 Scripts
   GameManager              GameManager.Instance.SoundManager points at the SoundManager below
@@ -85,7 +85,7 @@ Scripts
 | `idle1`-`idle3` | No input for 10 s: the hand demonstrates drag + Lower | `TutorialController` -> `PlayIdle()` |
 | `rescue1`-`rescue3` | All repairs done: the robot jumps down from its shelf onto the parked truck | `RescueSequence.Play` -> `PlayRescue()` |
 | `levelout1`-`levelout3` | The robot is safe on the truck roof, after the rescue line has finished, before the Playschool win pop-up | `RescueSequence.Play` -> `PlayLevelOutro()` |
-| `finaloutro` | After the final mission, with the Magnetic Rescue Hero medal | `RescueSequence.ShowMedal` -> `PlayFinalOutro()` |
+| `finaloutro` | After the final mission's rescue celebration (confetti), instead of a level outro | `RescueSequence.Play(finalMission)` -> `PlayFinalOutro()` |
 
 **Shared Playschool lines (not in this sheet):** when the level timer runs out `RuntimeAudioLoader.PlaytimesupAudioClip()` plays, and when the last life is lost `PlayRetryAudioClip()` plays (`SoundManager.PlayTimeUp()` / `PlayRetry()`), before the Playschool retry pop-up. Timer and lives are off on the first (tutorial) level.
 
@@ -164,5 +164,5 @@ Temporary clips are in `Assets/ImportedAssets/00Sounds/` (copied from AnimalClaw
 | `Spare` | Spare part lands in the tray | `Click.mp3` | `sfx_tray_clink.wav` |
 | `Warning` | Belt reversal warning starts | `Incorrect.mp3` | `sfx_warning_beep.wav` |
 | `Engine` | Robot lands on the truck, wheels turn | `Siren.mp3` | `sfx_rescue_vehicle_go.wav` |
-| `Cheer` | Robot home / medal | `Correct.mp3` | `sfx_kids_cheer.wav` |
+| `Cheer` | Robot lands on the truck (rescue celebration) | `Correct.mp3` | `sfx_kids_cheer.wav` |
 | `Repair` | Part fits into the vehicle (ratchet) | `Correct.mp3` | `sfx_repair_ratchet.wav` |

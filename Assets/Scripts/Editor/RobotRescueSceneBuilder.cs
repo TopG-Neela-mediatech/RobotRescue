@@ -303,9 +303,8 @@ namespace tmkoc.robotrescue.EditorTools
             // repair
             public GameObject spareTray; public RectTransform stepsParent, spareContent, flyLayer; public RepairStepSlot slotTemplate; public CanvasGroup repairGroup;
             public VehicleRig vehicle; public RectTransform vehicleRoot, robot, robotSpot; public RobotCharacter robotChar;
-            // celebration
-            public RectTransform starParent; public Image starTemplate;
-            public CanvasGroup medalPanel; public RectTransform medal, medalRays, medalTitleRoot; public TextMeshProUGUI medalTitle;
+            // effects (Melt the Ice style pooled UI particles)
+            public UiFx fx; public RectTransform fxLayer, ambientLayer;
             // hud
             public Button backButton, hintButton; public TextMeshProUGUI timerText, livesText; public RectTransform livesPill; public GameObject timerLivesPanel;
             public RectTransform hand;
@@ -325,6 +324,8 @@ namespace tmkoc.robotrescue.EditorTools
             Envelope(bg);
 
             RectTransform levelMain = Stretch(Node("LevelMain", canvas));
+            // Slow glowing motes drift up behind the workshop.
+            r.ambientLayer = Stretch(Node("AmbientFx", levelMain));
             r.playArea = Node("PlayArea", levelMain, Vector2.zero, new Vector2(1920, 1080));
 
             BuildWorkshop(r);
@@ -336,15 +337,16 @@ namespace tmkoc.robotrescue.EditorTools
             BuildLowerButton(r);
 
             r.flyLayer = Stretch(Node("FlyLayer", r.playArea));
-            r.starParent = Stretch(Node("StarBurst", r.playArea));
-            r.starTemplate = Img("StarTemplate", r.starParent, S(NewUI + "Star.png"), Vector2.zero, new Vector2(64, 64));
 
             Image hand = Img("TutorialHand", r.playArea, S(NewUI + "TutorialHand.png"), Vector2.zero, new Vector2(150, 150));
             hand.rectTransform.pivot = new Vector2(0.38f, 0.97f);
             r.hand = hand.rectTransform;
 
+            // Sparks, stars, puffs, trails and confetti: full screen, above the workshop, below the HUD.
+            r.fxLayer = Stretch(Node("FxLayer", levelMain));
+            r.fx = r.fxLayer.gameObject.AddComponent<UiFx>();
+
             BuildHud(canvas, backButton, r);
-            BuildMedalPanel(canvas, r);
         }
 
         private static void BuildWorkshop(Refs r)
@@ -617,23 +619,63 @@ namespace tmkoc.robotrescue.EditorTools
                 lights.Add(Img("WarningLight", belt, S(Final + "lightpanel_round.png"), new Vector2(x, bandY), new Vector2(26, 26)));
             r.warningLights = lights.ToArray();
 
-            Image workTray = Img("Tray", conveyor, S(Final + "work_tray.png"), new Vector2(0, 2), new Vector2(1000, 343f * 1000f / 1200f));
+            // Raised so the tray floor centre lines up with the belt surface centre (where parts stand), not the back rim.
+            Image workTray = Img("Tray", conveyor, S(Final + "work_tray.png"), new Vector2(0, 42), new Vector2(1000, 343f * 1000f / 1200f));
             r.trayVisual = workTray.gameObject;
 
             r.itemsLayer = Node("ItemsLayer", conveyor, new Vector2(0, 62), new Vector2(1000, 300));
             r.itemsLayer.gameObject.AddComponent<RectMask2D>();
             // Markers sit in an unmasked layer matching ItemsLayer, so they are never cut at the belt ends.
+            // Parts stand on y = -10 (bottom pivot); the rest marker is raised so it frames a part, not its base line.
+            // At runtime CraneController locks the marker onto the part in reach and sizes it to that part.
             RectTransform markers = Node("Markers", conveyor, new Vector2(0, 62), new Vector2(1000, 300));
             markers.SetSiblingIndex(r.itemsLayer.GetSiblingIndex());
-            Image marker = Img("LandingMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, -24), new Vector2(200, 75));
+            SliceMarkerSprite(Final + "landing_mark.png");
+            Image marker = Img("LandingMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, 20), new Vector2(200, 75));
+            MakeSliced(marker);
             marker.color = new Color(1f, 1f, 1f, 0.9f);
             r.landingMarker = marker.rectTransform;
-            Image ghost = Img("GhostMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, -24), new Vector2(200, 75));
+            Image ghost = Img("GhostMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, 20), new Vector2(200, 75));
+            MakeSliced(ghost);
             ghost.color = new Color(0.3f, 1f, 0.4f, 1f);
             r.ghostMarker = ghost.rectTransform;
             Image item = Img("ItemTemplate", r.itemsLayer, S(Final + "gear_metal.png"), new Vector2(0, -10), new Vector2(130, 130));
             r.itemTemplate = item.gameObject.AddComponent<BeltItem>();
             r.pickupLine = Node("PickupLine", r.itemsLayer, new Vector2(0, 95), new Vector2(10, 4));
+        }
+
+        // Generated FX textures must import as sprites (no mipmaps, clamped) so the pooled UI particles can use them.
+        private static void EnsureSprite(string path)
+        {
+            AssetDatabase.ImportAsset(path);
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) { Debug.LogError("Missing texture " + path); return; }
+            if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single && !importer.mipmapEnabled) return;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.SaveAndReimport();
+        }
+
+        // landing_mark.png is four corner brackets (500 x 185). A 9-slice border around them keeps the corners crisp
+        // when the marker is resized to fit a part.
+        private static void SliceMarkerSprite(string path)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            var border = new Vector4(170, 92, 170, 92); // left, bottom, right, top
+            if (importer == null || importer.spriteBorder == border) return;
+            importer.spriteBorder = border;
+            importer.SaveAndReimport();
+        }
+
+        private static void MakeSliced(Image image)
+        {
+            image.type = Image.Type.Sliced;
+            image.preserveAspect = false;
+            image.fillCenter = false;
+            image.pixelsPerUnitMultiplier = 2.5f; // corners drawn at the 200 x 75 rest size's scale
         }
 
         private static void BuildShutter(Refs r)
@@ -747,21 +789,6 @@ namespace tmkoc.robotrescue.EditorTools
             // No hint button: the idle tutorial (hand demo after ~10 s without a touch) is the help.
         }
 
-        private static void BuildMedalPanel(Transform canvas, Refs r)
-        {
-            RectTransform panel = Stretch(Node("MedalPanel", canvas));
-            r.medalPanel = panel.gameObject.AddComponent<CanvasGroup>();
-            Image dim = Img("Dim", panel, null, Vector2.zero, Vector2.zero, raycast: true);
-            Stretch(dim.rectTransform);
-            dim.color = new Color(0f, 0f, 0f, 0.7f);
-            Image rays = Img("Rays", panel, S(ShinePath), new Vector2(0, 60), new Vector2(950, 950));
-            rays.color = new Color(1f, 0.92f, 0.5f, 0.85f);
-            r.medalRays = rays.rectTransform;
-            r.medal = Img("Medal", panel, S(Gen + "medal_hero.png"), new Vector2(0, 60), new Vector2(330, 440)).rectTransform;
-            Image ribbon = Sliced("TitleRibbon", panel, S(PillWide), new Vector2(0, -330), new Vector2(940, 140), 230f / 140f);
-            r.medalTitleRoot = ribbon.rectTransform;
-            r.medalTitle = Txt("Title", ribbon.rectTransform, "Magnetic Rescue Hero!", new Vector2(0, 4), new Vector2(880, 120), 72, Ink);
-        }
         #endregion
 
         #region Scripts + wiring
@@ -886,8 +913,12 @@ namespace tmkoc.robotrescue.EditorTools
             Bind(r.repair, ("stepsParent", r.stepsParent), ("slotTemplate", r.slotTemplate), ("vehicle", r.vehicle), ("spareTrayContent", r.spareContent), ("flyLayer", r.flyLayer), ("spareTrayRoot", r.spareTray));
 
             Bind(r.rescue, ("vehicle", r.vehicle), ("vehicleRoot", r.vehicleRoot), ("robot", r.robot), ("robotLedgeSpot", r.robotSpot),
-                ("repairPanelGroup", r.repairGroup), ("starBurstParent", r.starParent), ("starTemplate", r.starTemplate), ("medalPanel", r.medalPanel),
-                ("medal", r.medal), ("medalRays", r.medalRays), ("medalTitle", r.medalTitle), ("medalTitleRoot", r.medalTitleRoot));
+                ("repairPanelGroup", r.repairGroup));
+
+            foreach (string fx in new[] { "fx_glow", "fx_ring", "fx_star", "fx_twinkle", "fx_puff" }) EnsureSprite(Gen + fx + ".png");
+            Bind(r.fx, ("layer", r.fxLayer), ("ambientLayer", r.ambientLayer), ("glow", S(Gen + "fx_glow.png")), ("ring", S(Gen + "fx_ring.png")),
+                ("star", S(Gen + "fx_star.png")), ("twinkle", S(Gen + "fx_twinkle.png")), ("puff", S(Gen + "fx_puff.png")));
+            BindArray(r.fx, "confettiShapes", null, null, S(NewUI + "Circle.png"), S(Gen + "fx_star.png"));
 
             Bind(r.lives, ("livesParent", r.livesPill), ("livesText", r.livesText));
 
@@ -909,7 +940,6 @@ namespace tmkoc.robotrescue.EditorTools
             // Start states
             r.hand.gameObject.SetActive(false);
             r.ghostMarker.gameObject.SetActive(false);
-            r.medalPanel.gameObject.SetActive(false);
             r.trayVisual.SetActive(false);
         }
 

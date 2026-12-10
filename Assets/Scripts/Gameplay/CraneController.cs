@@ -46,7 +46,25 @@ namespace tmkoc.robotrescue
         [Header("Lead hint (moving belt)")]
         [SerializeField] private int missesBeforeLeadHint = 2;
 
+        [Header("Landing marker")]
+        [Tooltip("Extra width around a part when the marker locks onto it.")]
+        [SerializeField] private float markerPadding = 36f;
+        [SerializeField] private float markerSharpness = 18f;
+        [Tooltip("Marker alpha when it frames a part / when no part is in reach.")]
+        [SerializeField] private float markerAlpha = 0.95f, markerIdleAlpha = 0.35f;
+
+        [Header("Magnet sway")]
+        [Tooltip("Degrees of lean per canvas unit/second of carriage speed.")]
+        [SerializeField] private float swayPerSpeed = 0.012f;
+        [SerializeField] private float maxSway = 9f;
+        [SerializeField] private float swayStiffness = 60f;
+        [SerializeField] private float swayDamping = 5f;
+
+        private float swayAngle, swayVelocity, lastCarriageX;
+        private bool lockedOnPart, shaking;
         private float targetX;
+        private Vector2 markerRestPos, markerRestSize;
+        private Image markerImage;
         private float pickupTolerance = 80f;
         private bool inputEnabled;
         private bool firstStickPlayed;
@@ -66,6 +84,9 @@ namespace tmkoc.robotrescue
         {
             lowerButton.onClick.AddListener(Lower);
             lowerButtonScale = lowerButton.transform.localScale;
+            markerRestPos = landingMarker.anchoredPosition;
+            markerRestSize = landingMarker.sizeDelta;
+            markerImage = landingMarker.GetComponent<Image>();
         }
 
         public void Setup(LevelData data, float startWorldX)
@@ -76,6 +97,9 @@ namespace tmkoc.robotrescue
             targetX = startX;
             SetCarriageX(startX);
             SetMagnetY(magnetRestY);
+            swayAngle = swayVelocity = 0f;
+            lastCarriageX = startX;
+            ApplySway();
             consecutiveMisses = 0;
             firstStickPlayed = false;
             SetInputEnabled(false);
@@ -115,7 +139,52 @@ namespace tmkoc.robotrescue
                 if (Mathf.Abs(next - targetX) < 0.5f) next = targetX;
                 SetCarriageX(next);
             }
+            UpdateSway();
             UpdateLandingMarker();
+            UpdateLowerPulse();
+        }
+
+        // The magnet hangs like a pendulum: it lags behind when the carriage moves and swings gently back to rest.
+        private void UpdateSway()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            if (dt <= 0f) return;
+            float x = carriage.anchoredPosition.x;
+            float velocity = (x - lastCarriageX) / dt;
+            lastCarriageX = x;
+            float target = IsBusy ? 0f : Mathf.Clamp(-velocity * swayPerSpeed, -maxSway, maxSway);
+            float stiffness = IsBusy ? swayStiffness * 3f : swayStiffness;
+            float damping = IsBusy ? swayDamping * 2.5f : swayDamping;
+            swayVelocity += ((target - swayAngle) * stiffness - swayVelocity * damping) * dt;
+            swayAngle += swayVelocity * dt;
+            ApplySway();
+        }
+
+        private void ApplySway()
+        {
+            float length = Mathf.Max(0f, cable.sizeDelta.y - cableOverlap);
+            cable.localEulerAngles = new Vector3(0f, 0f, swayAngle);
+            magnet.localEulerAngles = new Vector3(0f, 0f, swayAngle);
+            if (shaking) return; // a shake owns the magnet's x for a moment
+            Vector2 p = magnet.anchoredPosition;
+            p.x = length * Mathf.Sin(swayAngle * Mathf.Deg2Rad);
+            magnet.anchoredPosition = p;
+        }
+
+        private Tween ShakeMagnet(float duration, Vector2 strength, int vibrato)
+        {
+            shaking = true;
+            return magnet.DOShakeAnchorPos(duration, strength, vibrato).SetLink(gameObject)
+                .OnKill(() => shaking = false).OnComplete(() => shaking = false);
+        }
+
+        // When a part is in reach the LOWER button gently breathes: "press me now".
+        private void UpdateLowerPulse()
+        {
+            Transform t = lowerButton.transform;
+            if (DOTween.IsTweening(t)) return; // press / release animation owns the scale
+            float target = lockedOnPart && inputEnabled && !IsBusy ? 1f + 0.06f * (0.5f + 0.5f * Mathf.Sin(Time.time * 6f)) : 1f;
+            t.localScale = Vector3.Lerp(t.localScale, lowerButtonScale * target, 1f - Mathf.Exp(-14f * Time.deltaTime));
         }
 
         private void SetCarriageX(float x)
@@ -135,16 +204,40 @@ namespace tmkoc.robotrescue
             cable.sizeDelta = new Vector2(cable.sizeDelta.x, Mathf.Max(0f, cableTopY - magnetTop + cableOverlap));
         }
 
-        // The dotted marker shows where the magnet will reach the belt.
+        // The marker frames the part a pickup would grab right now (same check as Lower). With nothing in reach it
+        // follows the magnet at its resting size, so it never sits half on one part and half on the next.
         private void UpdateLandingMarker()
         {
             if (!landingMarker.gameObject.activeSelf) return;
             RectTransform parent = (RectTransform)landingMarker.parent;
-            float localX = parent.InverseTransformPoint(magnet.position).x;
-            Vector2 p = landingMarker.anchoredPosition;
-            p.x = localX;
-            landingMarker.anchoredPosition = p;
+            Vector2 targetPos = new Vector2(parent.InverseTransformPoint(magnet.position).x, markerRestPos.y);
+            Vector2 targetSize = markerRestSize;
+            BeltItem item = IsBusy ? null : conveyor.FindItemAt(magnet.position.x, WorldPickupTolerance());
+            if (item != null && !conveyor.IsVisible(item, 40f)) item = null; // never lock onto a part fading off the belt end
+            lockedOnPart = item != null;
+            float alpha = item != null || IsBusy ? markerAlpha : markerIdleAlpha;
+            if (item != null)
+            {
+                Vector3 centre = item.Rect.TransformPoint(item.Rect.rect.center);
+                Vector3 local = parent.InverseTransformPoint(centre);
+                Vector2 itemSize = item.Rect.rect.size * (item.Rect.lossyScale.x / Mathf.Max(0.0001f, parent.lossyScale.x));
+                // The marker is 9-sliced, so its corner brackets stay crisp at any size.
+                targetSize = new Vector2(Mathf.Max(itemSize.x + markerPadding, 140f), Mathf.Max(itemSize.y + markerPadding * 0.7f, markerRestSize.y));
+                targetPos = new Vector2(local.x, local.y);
+            }
+            float k = 1f - Mathf.Exp(-markerSharpness * Time.deltaTime);
+            landingMarker.anchoredPosition = Vector2.Lerp(landingMarker.anchoredPosition, targetPos, k);
+            landingMarker.sizeDelta = Vector2.Lerp(landingMarker.sizeDelta, targetSize, k);
+            Color c = markerImage.color;
+            c.a = Mathf.Lerp(c.a, alpha, k);
+            markerImage.color = c;
         }
+
+        private float WorldPickupTolerance() =>
+            pickupTolerance * craneRoot.lossyScale.x / Mathf.Max(0.0001f, conveyor.ItemsLayer.lossyScale.x);
+
+        // Bottom centre of the magnet, where effects spark.
+        private Vector3 MagnetTip() => magnet.TransformPoint(new Vector3(magnet.rect.center.x, magnet.rect.yMin, 0f));
 
         private float LocalYOf(RectTransform line) => carriage.InverseTransformPoint(line.position).y;
 
@@ -182,8 +275,9 @@ namespace tmkoc.robotrescue
                 if (!shutter.IsOpen)
                 {
                     sound.PlaySFX(SoundManager.SfxType.Clang);
+                    UiFx.Instance?.Clang(MagnetTip());
                     shutter.PlayBlocked();
-                    magnet.DOShakeAnchorPos(0.3f, new Vector2(10f, 4f), 20).SetLink(gameObject);
+                    ShakeMagnet(0.3f, new Vector2(10f, 4f), 20);
                     sound.PlayShutterClosed();
                     yield return new WaitForSeconds(0.3f);
                     yield return MagnetTo(magnetRestY, riseDuration * part, Ease.OutQuad);
@@ -199,16 +293,18 @@ namespace tmkoc.robotrescue
             }
 
             // Pickup attempt.
-            BeltItem item = conveyor.FindItemAt(magnet.position.x, pickupTolerance * craneRoot.lossyScale.x / Mathf.Max(0.0001f, conveyor.ItemsLayer.lossyScale.x));
+            BeltItem item = conveyor.FindItemAt(magnet.position.x, WorldPickupTolerance());
             if (item == null)
             {
                 consecutiveMisses++;
+                UiFx.Instance?.EmptyTouch(MagnetTip());
                 sound.PlayEmptyPickup();
             }
             else if (!item.IsMagnetic)
             {
                 consecutiveMisses = 0;
                 sound.PlaySFX(SoundManager.SfxType.Thud);
+                UiFx.Instance?.NoStick(item.Rect.TransformPoint(item.Rect.rect.center));
                 item.Wobble();
                 sound.PlayNoStick();
                 GameManager.Instance.Robot?.PlaySad();
@@ -223,6 +319,7 @@ namespace tmkoc.robotrescue
                 // Steel sticks: the object jumps up to the magnet with a metallic click.
                 item.Rect.DOAnchorPos(new Vector2(0f, -item.Rect.rect.height + 12f), attachDuration).SetEase(Ease.OutBack).SetLink(item.gameObject);
                 sound.PlaySFX(SoundManager.SfxType.MetalClick);
+                UiFx.Instance?.MagnetGrab(MagnetTip());
                 if (!firstStickPlayed)
                 {
                     firstStickPlayed = true;
@@ -261,7 +358,7 @@ namespace tmkoc.robotrescue
                     repairManager.PlayTooEarly();
                     GameManager.Instance.Robot?.PlaySad();
                     lives.OnWrongPick();
-                    yield return magnet.DOShakeAnchorPos(0.35f, new Vector2(12f, 0f), 18).SetLink(gameObject).WaitForCompletion();
+                    yield return ShakeMagnet(0.35f, new Vector2(12f, 0f), 18).WaitForCompletion();
                     conveyor.ReturnItem(item, 0.55f);
                     yield return new WaitForSeconds(0.55f);
                     break;
