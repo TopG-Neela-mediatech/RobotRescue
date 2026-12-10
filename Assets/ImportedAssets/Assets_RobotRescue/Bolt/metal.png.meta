@@ -1,0 +1,2145 @@
+fileFormatVersion: 2
+guid: 530b5dc506c11c542be662f01851ca12
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -262108834630032882
+    second: metal_0
+  - first:
+      213: -328307220334348384
+    second: metal_1
+  - first:
+      213: 4127356660199939472
+    second: metal_2
+  - first:
+      213: 2069298778266587225
+    second: metal_3
+  - first:
+      213: 7098757822269275511
+    second: metal_4
+  - first:
+      213: -789381644535714534
+    second: metal_5
+  - first:
+      213: 4022974579738907968
+    second: metal_6
+  - first:
+      213: 7416670922274956215
+    second: metal_7
+  - first:
+      213: 4372012114261850350
+    second: metal_8
+  - first:
+      213: 4199988148064327096
+    second: metal_9
+  - first:
+      213: -2231469967921807125
+    second: metal_10
+  - first:
+      213: -4934315562614273600
+    second: metal_11
+  - first:
+      213: 344348646667439756
+    second: metal_12
+  - first:
+      213: -2242348133456558416
+    second: metal_13
+  - first:
+      213: 5493723659752775521
+    second: metal_14
+  - first:
+      213: 6641365981758162024
+    second: metal_15
+  - first:
+      213: -2876347233373046578
+    second: metal_16
+  - first:
+      213: 3652155705594743334
+    second: metal_17
+  - first:
+      213: 264340501988975891
+    second: metal_18
+  - first:
+      213: 5730816490496075484
+    second: metal_19
+  - first:
+      213: -8030987447302911140
+    second: metal_20
+  - first:
+      213: -530057745477101380
+    second: metal_21
+  - first:
+      213: 1032996937120627516
+    second: metal_22
+  - first:
+      213: 6872497733521482906
+    second: metal_23
+  - first:
+      213: 4333679993859188534
+    second: metal_24
+  - first:
+      213: -9213121329220391417
+    second: metal_25
+  - first:
+      213: -7646432607714142912
+    second: metal_26
+  - first:
+      213: 7072553406814356532
+    second: metal_27
+  - first:
+      213: -1119027927702689859
+    second: metal_28
+  - first:
+      213: -186071537038842908
+    second: metal_29
+  - first:
+      213: 8303117667048390740
+    second: metal_30
+  - first:
+      213: -3225831804258298925
+    second: metal_31
+  - first:
+      213: 3341072965328049862
+    second: metal_32
+  - first:
+      213: -6006348644583354626
+    second: metal_33
+  - first:
+      213: 4417107712747951908
+    second: metal_34
+  - first:
+      213: 2862480459571556730
+    second: metal_35
+  - first:
+      213: -738242627607954828
+    second: metal_36
+  - first:
+      213: -1074805260618800260
+    second: metal_37
+  - first:
+      213: -5180834061878241044
+    second: metal_38
+  - first:
+      213: -4981141767780847097
+    second: metal_39
+  - first:
+      213: 2219674674603188261
+    second: metal_40
+  - first:
+      213: -9174571504171942942
+    second: metal_41
+  - first:
+      213: -5674765775803138514
+    second: metal_42
+  - first:
+      213: 4069724463840220930
+    second: metal_43
+  - first:
+      213: -4289932851877720561
+    second: metal_44
+  - first:
+      213: -3531363252729859316
+    second: metal_45
+  - first:
+      213: 222082264709055946
+    second: metal_46
+  - first:
+      213: -1170386580125554452
+    second: metal_47
+  - first:
+      213: 7522939057817817700
+    second: metal_48
+  - first:
+      213: 6584871403539930572
+    second: metal_49
+  - first:
+      213: 4176304896628475635
+    second: metal_50
+  - first:
+      213: -2677054289523508856
+    second: metal_51
+  - first:
+      213: -4409151668057596448
+    second: metal_52
+  - first:
+      213: -7488731970020067963
+    second: metal_53
+  - first:
+      213: 5695945191981676838
+    second: metal_54
+  - first:
+      213: -6627861333857109040
+    second: metal_55
+  - first:
+      213: -2795277975200474326
+    second: metal_56
+  - first:
+      213: -7244875374749201152
+    second: metal_57
+  - first:
+      213: -8185039994113036844
+    second: metal_58
+  - first:
+      213: 4518017838168951730
+    second: metal_59
+  - first:
+      213: 3466117672090660657
+    second: metal_60
+  - first:
+      213: -8863056492379680786
+    second: metal_61
+  - first:
+      213: -1791550525332106122
+    second: metal_62
+  - first:
+      213: -8762399820047221468
+    second: metal_63
+  - first:
+      213: 2042587912336945594
+    second: metal_64
+  - first:
+      213: 3000107696443425129
+    second: metal_65
+  - first:
+      213: -1313322797318257942
+    second: metal_66
+  - first:
+      213: 6477309349124036438
+    second: metal_67
+  - first:
+      213: -1802877434690514096
+    second: metal_68
+  - first:
+      213: 575374182373866311
+    second: metal_69
+  - first:
+      213: -3442391920019557353
+    second: metal_70
+  - first:
+      213: -6653396512320466649
+    second: metal_71
+  - first:
+      213: 5706265613003390851
+    second: metal_72
+  - first:
+      213: -199759875317964767
+    second: metal_73
+  - first:
+      213: -2318400722235195473
+    second: metal_74
+  - first:
+      213: 4671075917764332591
+    second: metal_75
+  - first:
+      213: 9164067459573622538
+    second: metal_76
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: metal_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1225
+        height: 1216
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e02a263576dcc5cf0800000000000000
+      internalID: -262108834630032882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_1
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 1082
+        width: 22
+        height: 140
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a776c2925e917bf0800000000000000
+      internalID: -328307220334348384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_2
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 1040
+        width: 137
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09d5f88c301574930800000000000000
+      internalID: 4127356660199939472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_3
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 1138
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 950dab47640a7bc10800000000000000
+      internalID: 2069298778266587225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_4
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 1102
+        width: 33
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77db2e6e0aad38260800000000000000
+      internalID: 7098757822269275511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_5
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 1126
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1d2c3d939d8b05f0800000000000000
+      internalID: -789381644535714534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_6
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 1106
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04593cdc01a74d730800000000000000
+      internalID: 4022974579738907968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_7
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 1112
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b3ea2a98ee4de660800000000000000
+      internalID: 7416670922274956215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_8
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 1086
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee83840aad18cac30800000000000000
+      internalID: 4372012114261850350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_9
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 1078
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b5993ad7fa594a30800000000000000
+      internalID: 4199988148064327096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_10
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 1084
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be0811313e93801e0800000000000000
+      internalID: -2231469967921807125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_11
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 1090
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c9c1b0932ac58bb0800000000000000
+      internalID: -4934315562614273600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_12
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 1076
+        width: 11
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8ecf7b054f57c400800000000000000
+      internalID: 344348646667439756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_13
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 1074
+        width: 33
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b6cf8ac04491e0e0800000000000000
+      internalID: -2242348133456558416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_14
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 1062
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16f19b1cf80ad3c40800000000000000
+      internalID: 5493723659752775521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_15
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 993
+        width: 98
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8640f064c2fda2c50800000000000000
+      internalID: 6641365981758162024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_16
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 1070
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec83f184e692518d0800000000000000
+      internalID: -2876347233373046578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_17
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 1072
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62a0468a3401fa230800000000000000
+      internalID: 3652155705594743334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_18
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 1014
+        width: 83
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3152dc839402ba300800000000000000
+      internalID: 264340501988975891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_19
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 1059
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd628f42c33f78f40800000000000000
+      internalID: 5730816490496075484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_20
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 1072
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5b83e777733c8090800000000000000
+      internalID: -8030987447302911140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_21
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 1059
+        width: 26
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb89462f94bd4a8f0800000000000000
+      internalID: -530057745477101380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_22
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 1062
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3b3423cd31f55e00800000000000000
+      internalID: 1032996937120627516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_23
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 1068
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a94a93ec644006f50800000000000000
+      internalID: 6872497733521482906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_24
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 1060
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 637a13c5ef2542c30800000000000000
+      internalID: 4333679993859188534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_25
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 964
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70e6e3bd6fa642080800000000000000
+      internalID: -9213121329220391417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_26
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 865
+        width: 94
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0451c3a4e0a62e590800000000000000
+      internalID: -7646432607714142912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_27
+      rect:
+        serializedVersion: 2
+        x: 1184
+        y: 831
+        width: 19
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 434062cf9d1c62260800000000000000
+      internalID: 7072553406814356532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_28
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 857
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db72a83570a6870f0800000000000000
+      internalID: -1119027927702689859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_29
+      rect:
+        serializedVersion: 2
+        x: 1226
+        y: 851
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e32df34ce0fa6df0800000000000000
+      internalID: -186071537038842908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_30
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 851
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45080b0c6899a3370800000000000000
+      internalID: 8303117667048390740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_31
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 759
+        width: 50
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d3d602b01b8b33d0800000000000000
+      internalID: -3225831804258298925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_32
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 724
+        width: 31
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c61a030920ed5e20800000000000000
+      internalID: 3341072965328049862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_33
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 738
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efec5721bb925aca0800000000000000
+      internalID: -6006348644583354626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_34
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 620
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 427daf8df08bc4d30800000000000000
+      internalID: 4417107712747951908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_35
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 638
+        width: 41
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a717249dfc299b720800000000000000
+      internalID: 2862480459571556730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 524
+        width: 6
+        height: 97
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47a7067dd3c31c5f0800000000000000
+      internalID: -738242627607954828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_37
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 596
+        width: 43
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c73681e5f468511f0800000000000000
+      internalID: -1074805260618800260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_38
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 616
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce8d085bedaf918b0800000000000000
+      internalID: -5180834061878241044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_39
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 546
+        width: 52
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 702bf8314fd6fdab0800000000000000
+      internalID: -4981141767780847097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_40
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 592
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52067a03b5eddce10800000000000000
+      internalID: 2219674674603188261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_41
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 568
+        width: 23
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ebf86f63df5da080800000000000000
+      internalID: -9174571504171942942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_42
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 532
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2eb5b5d79e2f31b0800000000000000
+      internalID: -5674765775803138514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_43
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 521
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 207d9e866d09a7830800000000000000
+      internalID: 4069724463840220930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_44
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 453
+        width: 23
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0ecc8ddcc81774c0800000000000000
+      internalID: -4289932851877720561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_45
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 468
+        width: 37
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c033b24e4d31efec0800000000000000
+      internalID: -3531363252729859316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_46
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 391
+        width: 35
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac5c5e2a4aef41300800000000000000
+      internalID: 222082264709055946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_47
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 353
+        width: 48
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce86bb93b93f1cfe0800000000000000
+      internalID: -1170386580125554452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_48
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 353
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46294200739d66860800000000000000
+      internalID: 7522939057817817700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_49
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 326
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccd10a347a9226b50800000000000000
+      internalID: 6584871403539930572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_50
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 284
+        width: 38
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f6c34d2d2735f930800000000000000
+      internalID: 4176304896628475635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_51
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 265
+        width: 43
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 889f38cae4139dad0800000000000000
+      internalID: -2677054289523508856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_52
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 287
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed1b982beb8fc2c0800000000000000
+      internalID: -4409151668057596448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_53
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 168
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 585b7d443fda21890800000000000000
+      internalID: -7488731970020067963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_54
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 171
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 629792449ff0c0f40800000000000000
+      internalID: 5695945191981676838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_55
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 144
+        width: 49
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0db76e69b3b1504a0800000000000000
+      internalID: -6627861333857109040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_56
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 162
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2bd3b7dd7d2539d0800000000000000
+      internalID: -2795277975200474326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_57
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 162
+        width: 42
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00d491e4b38057b90800000000000000
+      internalID: -7244875374749201152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_58
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 158
+        width: 39
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dde686dd75e86e80800000000000000
+      internalID: -8185039994113036844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_59
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 144
+        width: 42
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bb40fc494933be30800000000000000
+      internalID: 4518017838168951730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_60
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 150
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13feaa298af1a1030800000000000000
+      internalID: 3466117672090660657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_61
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 133
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eef4d732419100580800000000000000
+      internalID: -8863056492379680786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_62
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 144
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6745a6c0a422327e0800000000000000
+      internalID: -1791550525332106122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_63
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 130
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42d7322f9c3b56680800000000000000
+      internalID: -8762399820047221468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_64
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 128
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab1b95952eab85c10800000000000000
+      internalID: 2042587912336945594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_65
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 128
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9610d6efd0682a920800000000000000
+      internalID: 3000107696443425129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_66
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 126
+        width: 33
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae24c66cfd326cde0800000000000000
+      internalID: -1313322797318257942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_67
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 128
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 657dad6e88604e950800000000000000
+      internalID: 6477309349124036438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_68
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 132
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05354b37684eaf6e0800000000000000
+      internalID: -1802877434690514096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_69
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 111
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74b335935c32cf700800000000000000
+      internalID: 575374182373866311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_70
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 91
+        width: 33
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7143f8d89ca2a30d0800000000000000
+      internalID: -3442391920019557353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_71
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 95
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 721d05d8f136aa3a0800000000000000
+      internalID: -6653396512320466649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_72
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 97
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38ff719875ab03f40800000000000000
+      internalID: 5706265613003390851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_73
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 120eb47a37f4a3df0800000000000000
+      internalID: -199759875317964767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_74
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 79
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: faf792893d263dfd0800000000000000
+      internalID: -2318400722235195473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_75
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 55
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c893d7ccef2d040800000000000000
+      internalID: 4671075917764332591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: metal_76
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 41
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a072a991dce4d2f70800000000000000
+      internalID: 9164067459573622538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      metal_0: -262108834630032882
+      metal_1: -328307220334348384
+      metal_10: -2231469967921807125
+      metal_11: -4934315562614273600
+      metal_12: 344348646667439756
+      metal_13: -2242348133456558416
+      metal_14: 5493723659752775521
+      metal_15: 6641365981758162024
+      metal_16: -2876347233373046578
+      metal_17: 3652155705594743334
+      metal_18: 264340501988975891
+      metal_19: 5730816490496075484
+      metal_2: 4127356660199939472
+      metal_20: -8030987447302911140
+      metal_21: -530057745477101380
+      metal_22: 1032996937120627516
+      metal_23: 6872497733521482906
+      metal_24: 4333679993859188534
+      metal_25: -9213121329220391417
+      metal_26: -7646432607714142912
+      metal_27: 7072553406814356532
+      metal_28: -1119027927702689859
+      metal_29: -186071537038842908
+      metal_3: 2069298778266587225
+      metal_30: 8303117667048390740
+      metal_31: -3225831804258298925
+      metal_32: 3341072965328049862
+      metal_33: -6006348644583354626
+      metal_34: 4417107712747951908
+      metal_35: 2862480459571556730
+      metal_36: -738242627607954828
+      metal_37: -1074805260618800260
+      metal_38: -5180834061878241044
+      metal_39: -4981141767780847097
+      metal_4: 7098757822269275511
+      metal_40: 2219674674603188261
+      metal_41: -9174571504171942942
+      metal_42: -5674765775803138514
+      metal_43: 4069724463840220930
+      metal_44: -4289932851877720561
+      metal_45: -3531363252729859316
+      metal_46: 222082264709055946
+      metal_47: -1170386580125554452
+      metal_48: 7522939057817817700
+      metal_49: 6584871403539930572
+      metal_5: -789381644535714534
+      metal_50: 4176304896628475635
+      metal_51: -2677054289523508856
+      metal_52: -4409151668057596448
+      metal_53: -7488731970020067963
+      metal_54: 5695945191981676838
+      metal_55: -6627861333857109040
+      metal_56: -2795277975200474326
+      metal_57: -7244875374749201152
+      metal_58: -8185039994113036844
+      metal_59: 4518017838168951730
+      metal_6: 4022974579738907968
+      metal_60: 3466117672090660657
+      metal_61: -8863056492379680786
+      metal_62: -1791550525332106122
+      metal_63: -8762399820047221468
+      metal_64: 2042587912336945594
+      metal_65: 3000107696443425129
+      metal_66: -1313322797318257942
+      metal_67: 6477309349124036438
+      metal_68: -1802877434690514096
+      metal_69: 575374182373866311
+      metal_7: 7416670922274956215
+      metal_70: -3442391920019557353
+      metal_71: -6653396512320466649
+      metal_72: 5706265613003390851
+      metal_73: -199759875317964767
+      metal_74: -2318400722235195473
+      metal_75: 4671075917764332591
+      metal_76: 9164067459573622538
+      metal_8: 4372012114261850350
+      metal_9: 4199988148064327096
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
