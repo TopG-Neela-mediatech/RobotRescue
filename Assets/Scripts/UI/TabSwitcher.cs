@@ -84,14 +84,20 @@ namespace tmkoc.robotrescue
                 ? Mathf.Clamp(fit * tabletFitPadding, minScale, 1f)
                 : Mathf.Clamp(fit, minScale, 1f);
 
+            // Left edge of the safe area in canvas units (the notch side on phones, 0 elsewhere).
+            float safeLeft = Screen.width > 0 && lastCanvasSize.x > 0f ? Screen.safeArea.xMin / Screen.width * lastCanvasSize.x : 0f;
+
             if (scaleTargets != null)
             {
                 foreach (RectTransform target in scaleTargets)
                 {
                     if (target == null) continue;
                     target.localScale = new Vector3(scale, scale, 1f);
-                    if (resizeTargets)
-                        target.sizeDelta = new Vector2(Mathf.Max(designSize.x, available.x / scale), Mathf.Max(designSize.y, available.y / scale));
+                    if (!resizeTargets) continue;
+                    target.sizeDelta = new Vector2(Mathf.Max(designSize.x, available.x / scale), Mathf.Max(designSize.y, available.y / scale));
+                    // Bottom-left anchored targets start at the safe area's left edge, so nothing hides under a notch.
+                    if (target.anchorMin == Vector2.zero && target.anchorMax == Vector2.zero && target.pivot == Vector2.zero)
+                        target.anchoredPosition = new Vector2(safeLeft, target.anchoredPosition.y);
                 }
             }
 

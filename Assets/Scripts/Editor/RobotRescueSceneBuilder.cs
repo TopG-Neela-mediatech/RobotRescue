@@ -328,6 +328,8 @@ namespace tmkoc.robotrescue.EditorTools
             // Slow glowing motes drift up behind the workshop.
             r.ambientLayer = Stretch(Node("AmbientFx", levelMain));
             r.playArea = Node("PlayArea", levelMain, Vector2.zero, PlayDesign);
+            // Bottom-left anchored (user's layout); TabSwitcher moves it in by the safe area's left inset (notch).
+            r.playArea.anchorMin = r.playArea.anchorMax = r.playArea.pivot = Vector2.zero;
             BuildStations(r);
 
             BuildWorkshop(r);
@@ -386,11 +388,14 @@ namespace tmkoc.robotrescue.EditorTools
         // the main gameplay. Machine-local layout: conveyor at 0, shutter 220 above it, crane 207 above it.
         private static readonly Vector2 BeltStationSize = new Vector2(1400f, 1080f);
         private static readonly Vector2 MachinePos = new Vector2(679f, 127.5f); // from the station's bottom-left corner
-        private const float MachineScale = 1.35f, ShutterY = 250f, CraneY = 207f;
+        // CraneY 300 (user's layout): the crane sits higher for a longer, clearer magnet drop to the parts.
+        private const float MachineScale = 1.35f, ShutterY = 250f, CraneY = 300f;
         // Magnet reach (crane-local x). Static trays keep parts within +-370; the left limit keeps the rail's end cap on
         // screen because the belt itself runs off the left edge. Rail, drag area and shutter are fitted to this reach.
         // +-340 keeps the drop marker (200 wide) on the belt surface, whose far edge is narrower (+-440).
-        private const float ReachMin = -340f, ReachMax = 340f, CarriageHalf = 105f;
+        // With the crane up at CraneY 300 the carriage shares a row with the HUD back button (top-left), so its travel
+        // stops at -260: the carriage (and the rail) stay clear of the back button on every phone.
+        private const float ReachMin = -260f, ReachMax = 340f, CarriageHalf = 105f;
         private const float RailMin = ReachMin - CarriageHalf - 10f, RailMax = ReachMax + CarriageHalf + 10f;
         private const float DoorMin = -430f, DoorMax = 430f, DoorHeight = 120f, PostHeight = 150f;
         // Drop markers lie flat on the visible dark belt lane, between the back rim and the front body (lane centre y
@@ -925,6 +930,7 @@ namespace tmkoc.robotrescue.EditorTools
             SetFloat(r.crane, "magnetRestY", -200f);
             SetFloat(r.crane, "cableTopY", -40f);
             SetVector2(r.crane, "carriageRange", new Vector2(ReachMin, ReachMax));
+            SetVector2(r.conveyor, "trayRange", new Vector2(ReachMin, ReachMax));
             Bind(r.dragHandle, ("crane", r.crane));
 
             Bind(r.conveyor, ("itemsLayer", r.itemsLayer), ("itemTemplate", r.itemTemplate), ("beltVisual", r.beltVisual), ("trayVisual", r.trayVisual));
@@ -940,12 +946,12 @@ namespace tmkoc.robotrescue.EditorTools
 
             Bind(r.rescue, ("vehicle", r.vehicle), ("vehicleRoot", r.vehicleRoot), ("robot", r.robot), ("robotLedgeSpot", r.robotSpot));
 
-            foreach (string fx in new[] { "fx_glow", "fx_ring", "fx_star", "fx_twinkle", "fx_puff" }) EnsureSprite(Gen + fx + ".png");
+            foreach (string fx in new[] { "fx_glow", "fx_ring", "fx_star", "fx_twinkle", "fx_puff", "fx_bolt" }) EnsureSprite(Gen + fx + ".png");
             // The next part on ordered levels sits on the rounded card the old repair list used (9-sliced to any size).
             SliceSprite(NewUI + "CommonButton.png", new Vector4(120, 130, 120, 120));
             Bind(r.vehicle, ("cardSprite", S(NewUI + "CommonButton.png")));
             Bind(r.fx, ("layer", r.fxLayer), ("ambientLayer", r.ambientLayer), ("glow", S(Gen + "fx_glow.png")), ("ring", S(Gen + "fx_ring.png")),
-                ("star", S(Gen + "fx_star.png")), ("twinkle", S(Gen + "fx_twinkle.png")), ("puff", S(Gen + "fx_puff.png")));
+                ("star", S(Gen + "fx_star.png")), ("twinkle", S(Gen + "fx_twinkle.png")), ("puff", S(Gen + "fx_puff.png")), ("bolt", S(Gen + "fx_bolt.png")));
             BindArray(r.fx, "confettiShapes", null, null, S(NewUI + "Circle.png"), S(Gen + "fx_star.png"));
 
             Bind(r.lives, ("livesParent", r.livesPill), ("livesText", r.livesText));

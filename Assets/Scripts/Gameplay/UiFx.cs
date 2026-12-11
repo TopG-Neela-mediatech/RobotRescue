@@ -30,12 +30,14 @@ namespace tmkoc.robotrescue
         [SerializeField] private Sprite star;
         [SerializeField] private Sprite twinkle;
         [SerializeField] private Sprite puff;
+        [Tooltip("Cartoon lightning bolt (already coloured, drawn untinted) for the magnet grab.")]
+        [SerializeField] private Sprite bolt;
         [Tooltip("Confetti shapes; an empty entry draws a plain rectangle.")]
         [SerializeField] private Sprite[] confettiShapes;
 
         [Header("Pools")]
         [SerializeField] private int particleCount = 160;
-        [SerializeField] private int popCount = 10;
+        [SerializeField] private int popCount = 20;
         [SerializeField] private int confettiCount = 110;
 
         [Header("Ambient")]
@@ -201,10 +203,16 @@ namespace tmkoc.robotrescue
         #endregion
 
         #region Effects (called by gameplay)
-        /// <summary>Steel sticks to the magnet: a bright ring, a soft flash and blue + yellow twinkles snapping outwards.</summary>
+        /// <summary>Steel sticks to the magnet: a cartoon "ZAP" - lightning bolts crackle out around the magnet (two quick
+        /// flickers), then a bright ring, a soft flash and blue + yellow twinkles snapping outwards.</summary>
         public void MagnetGrab(Vector3 world)
         {
             Vector2 at = Local(world);
+            if (bolt != null)
+            {
+                Zap(at, Random.Range(0f, 60f));
+                DOVirtual.DelayedCall(0.12f, () => Zap(at, Random.Range(0f, 60f)), false).SetLink(gameObject);
+            }
             Pop(ring, at, new Vector2(230f, 230f), A(Sun, 1f), 0.25f, 1.15f, 0.4f);
             Pop(glow, at, new Vector2(260f, 260f), A(Color.white, 0.85f), 0.4f, 1.15f, 0.32f);
             for (int i = 0; i < 18; i++)
@@ -213,6 +221,19 @@ namespace tmkoc.robotrescue
                 Color c = i % 2 == 0 ? Color.white : Sun;
                 Emit(twinkle, at, Dir(ang) * Random.Range(300f, 480f), Random.Range(30f, 46f), Random.Range(0.4f, 0.6f),
                      c, A(c, 0f), gravity: 0f, drag: 4.5f, spin: Random.Range(-240f, 240f), scale0: 1.1f, scale1: 0.3f);
+            }
+        }
+
+        // One flicker of bolts radiating from a point, each pointing outwards.
+        private void Zap(Vector2 at, float offset)
+        {
+            Pop(glow, at, new Vector2(240f, 240f), A(Sun, 0.9f), 0.5f, 1.1f, 0.18f);
+            for (int i = 0; i < 6; i++)
+            {
+                float ang = offset + i * 60f + Random.Range(-12f, 12f);
+                Vector2 pos = at + Dir(ang) * Random.Range(95f, 120f);
+                float len = Random.Range(110f, 150f);
+                Pop(bolt, pos, new Vector2(len * 0.5f, len), Color.white, 0.7f, 1.12f, Random.Range(0.2f, 0.28f), ang + 90f);
             }
         }
 

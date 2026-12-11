@@ -11,6 +11,8 @@ namespace tmkoc.robotrescue
     public class ConveyorController : MonoBehaviour
     {
         [Header("Layers")]
+        [Tooltip("Crane reach (conveyor x): the static tray spreads its parts inside it.")]
+        [SerializeField] private Vector2 trayRange = new Vector2(-340f, 340f);
         [SerializeField] private RectTransform itemsLayer;
         [SerializeField] private BeltItem itemTemplate;
         [Tooltip("y (in itemsLayer) where item bottoms rest.")]
@@ -90,9 +92,10 @@ namespace tmkoc.robotrescue
                 }
                 else
                 {
-                    // Within the magnet's reach (+-340) so every tray part sits under a full drop marker.
-                    float span = Mathf.Min(680f, (count - 1) * 300f);
-                    x = count == 1 ? 0f : -span * 0.5f + i * span / (count - 1);
+                    // Centred in the magnet's reach so every tray part sits under a full drop marker.
+                    float mid = (trayRange.x + trayRange.y) * 0.5f;
+                    float span = Mathf.Min(trayRange.y - trayRange.x, (count - 1) * 300f);
+                    x = count == 1 ? mid : mid - span * 0.5f + i * span / (count - 1);
                 }
                 item.Rect.anchoredPosition = new Vector2(x, itemBaseY);
                 items.Add(item);
