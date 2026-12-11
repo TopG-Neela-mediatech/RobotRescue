@@ -20,6 +20,9 @@ namespace tmkoc.robotrescue
         [SerializeField] private RectTransform[] scaleTargets;
         [SerializeField] private RectTransform canvasRect;
         [SerializeField] private Vector2 designSize = new Vector2(1920f, 1080f);
+        [Tooltip("Also resize the targets to fill the view (at least designSize), so children anchored to their edges " +
+                 "hug the screen edges on wider screens.")]
+        [SerializeField] private bool resizeTargets;
 
         [Header("Detection")]
         [Tooltip("Width/height below this is treated as a tablet (16:9 = 1.78, 16:10 = 1.6, 3:2 = 1.5, 4:3 = 1.33).")]
@@ -85,7 +88,10 @@ namespace tmkoc.robotrescue
             {
                 foreach (RectTransform target in scaleTargets)
                 {
-                    if (target != null) target.localScale = new Vector3(scale, scale, 1f);
+                    if (target == null) continue;
+                    target.localScale = new Vector3(scale, scale, 1f);
+                    if (resizeTargets)
+                        target.sizeDelta = new Vector2(Mathf.Max(designSize.x, available.x / scale), Mathf.Max(designSize.y, available.y / scale));
                 }
             }
 

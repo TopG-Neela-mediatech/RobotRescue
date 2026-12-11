@@ -7,15 +7,12 @@ using UnityEngine.UI;
 
 namespace tmkoc.robotrescue
 {
-    // Repair panel + vehicle + spare tray. Decides what happens to a steel part the magnet lifted:
-    // fit it into the vehicle, send it back to the belt (too early), or drop it in the spare tray.
+    // The repair list lives on the truck itself (one grey cut-out per needed part; on ordered levels the next one glows).
+    // Decides what happens to a steel part the magnet lifted: fit it into the vehicle, send it back to the belt (too
+    // early), or drop it in the spare tray.
     public class RepairManager : MonoBehaviour
     {
         public enum Outcome { Fit, TooEarly, Spare }
-
-        [Header("Repair panel")]
-        [SerializeField] private RectTransform stepsParent;
-        [SerializeField] private RepairStepSlot slotTemplate;
 
         [Header("Vehicle")]
         [SerializeField] private VehicleRig vehicle;
@@ -32,7 +29,9 @@ namespace tmkoc.robotrescue
         [SerializeField] private float flyDuration = 0.8f;
         [SerializeField] private float flyJump = 160f;
 
-        private readonly List<RepairStepSlot> slots = new List<RepairStepSlot>();
+        // One entry per required part, in the order the level lists them.
+        private class Step { public PartType part; public bool done; }
+        private readonly List<Step> slots = new List<Step>();
         private readonly List<GameObject> spares = new List<GameObject>();
         private LevelData level;
         private int fittedCount;
@@ -47,7 +46,7 @@ namespace tmkoc.robotrescue
         {
             get
             {
-                foreach (RepairStepSlot s in slots) if (s.CurrentState != RepairStepSlot.State.Done) return s.Part;
+                foreach (Step s in slots) if (!s.done) return s.part;
                 return PartType.None;
             }
         }
@@ -57,14 +56,9 @@ namespace tmkoc.robotrescue
             get
             {
                 List<PartType> list = new List<PartType>();
-                foreach (RepairStepSlot s in slots) if (s.CurrentState != RepairStepSlot.State.Done) list.Add(s.Part);
+                foreach (Step s in slots) if (!s.done) list.Add(s.part);
                 return list;
             }
-        }
-
-        private void Awake()
-        {
-            slotTemplate.gameObject.SetActive(false);
         }
 
         public void Setup(LevelData data, PartCatalog catalog)
@@ -72,66 +66,44 @@ namespace tmkoc.robotrescue
             ClearAll();
             level = data;
             fittedCount = 0;
-            for (int i = 0; i < data.RequiredParts.Length; i++)
-            {
-                RepairStepSlot slot = Instantiate(slotTemplate, stepsParent);
-                slot.gameObject.SetActive(true);
-                slot.Init(catalog.Get(data.RequiredParts[i]), i + 1, data.RequireOrder);
-                slots.Add(slot);
-            }
-            RefreshSlotStates();
+            foreach (PartType part in data.RequiredParts) slots.Add(new Step { part = part });
             vehicle.ResetRig();
             vehicle.ShowSilhouettes(data, catalog);
+            RefreshSlotStates();
 
             // The spare tray only appears when a spare part (e.g. the washer) is actually dropped in.
             if (spareTrayRoot != null) spareTrayRoot.SetActive(false);
         }
 
+        // Ordered levels: the cut-out of the part to pick next glows on the truck, the later ones wait dimmed.
         private void RefreshSlotStates()
         {
-            bool currentAssigned = false;
-            foreach (RepairStepSlot s in slots)
-            {
-                if (s.CurrentState == RepairStepSlot.State.Done) continue;
-                if (!level.RequireOrder)
-                {
-                    s.SetState(RepairStepSlot.State.Waiting);
-                }
-                else if (!currentAssigned)
-                {
-                    s.SetState(RepairStepSlot.State.Current);
-                    currentAssigned = true;
-                }
-                else
-                {
-                    s.SetState(RepairStepSlot.State.Waiting);
-                }
-            }
+            vehicle.HighlightNext(level.RequireOrder ? CurrentTarget : PartType.None);
         }
 
         public Outcome Evaluate(PartType part)
         {
-            RepairStepSlot slot = FindOpenSlot(part);
+            Step slot = FindOpenSlot(part);
             if (slot == null) return Outcome.Spare;
             if (level.RequireOrder && part != CurrentTarget) return Outcome.TooEarly;
             return Outcome.Fit;
         }
 
-        private RepairStepSlot FindOpenSlot(PartType part)
+        private Step FindOpenSlot(PartType part)
         {
-            foreach (RepairStepSlot s in slots)
-                if (s.Part == part && s.CurrentState != RepairStepSlot.State.Done) return s;
+            foreach (Step s in slots)
+                if (s.part == part && !s.done) return s;
             return null;
         }
 
-        // A useful part: its repair-panel step ticks, it flies onto its cut-out on the truck and the truck reacts.
+        // A useful part flies onto its cut-out on the truck and the truck reacts.
         public IEnumerator FitPart(BeltItem item)
         {
-            RepairStepSlot slot = FindOpenSlot(item.Type);
+            Step slot = FindOpenSlot(item.Type);
             SoundManager sound = GameManager.Instance.SoundManager;
             sound.PlaySFX(SoundManager.SfxType.Correct);
-            slot.SetState(RepairStepSlot.State.Done);
-            UiFx.Instance?.Tick(slot.transform.position);
+            slot.done = true;
+            vehicle.HighlightNext(PartType.None); // the glow leaves while the part is in the air
 
             // Throw the part onto its grey cut-out on the truck; it lands exactly over it and replaces it.
             RectTransform fitPoint = vehicle.FitPointFor(item.Type);
@@ -196,12 +168,13 @@ namespace tmkoc.robotrescue
             PulseCurrentSlot();
         }
 
+        // Points at what is still needed, on the truck: the next part on ordered levels, every missing part otherwise.
         public void PulseCurrentSlot()
         {
-            foreach (RepairStepSlot s in slots)
+            foreach (Step s in slots)
             {
-                if (s.CurrentState == RepairStepSlot.State.Done) continue;
-                s.Attention();
+                if (s.done) continue;
+                vehicle.Attention(s.part);
                 if (level.RequireOrder) return;
             }
         }
@@ -226,7 +199,6 @@ namespace tmkoc.robotrescue
 
         private void ClearAll()
         {
-            foreach (RepairStepSlot s in slots) if (s != null) Destroy(s.gameObject);
             slots.Clear();
             foreach (GameObject g in spares) if (g != null) Destroy(g);
             spares.Clear();

@@ -301,7 +301,8 @@ namespace tmkoc.robotrescue.EditorTools
             // shutter
             public GameObject shutterRoot; public Image door, indicator, gauge; public Image[] timeDots; public RectTransform stopLine;
             // repair
-            public GameObject spareTray; public RectTransform stepsParent, spareContent, flyLayer; public RepairStepSlot slotTemplate; public CanvasGroup repairGroup;
+            public GameObject spareTray; public RectTransform spareContent, flyLayer;
+            public RectTransform beltStation, machine, truckStation;
             public VehicleRig vehicle; public RectTransform vehicleRoot, robot, robotSpot; public RobotCharacter robotChar;
             // effects (Melt the Ice style pooled UI particles)
             public UiFx fx; public RectTransform fxLayer, ambientLayer;
@@ -326,10 +327,10 @@ namespace tmkoc.robotrescue.EditorTools
             RectTransform levelMain = Stretch(Node("LevelMain", canvas));
             // Slow glowing motes drift up behind the workshop.
             r.ambientLayer = Stretch(Node("AmbientFx", levelMain));
-            r.playArea = Node("PlayArea", levelMain, Vector2.zero, new Vector2(1920, 1080));
+            r.playArea = Node("PlayArea", levelMain, Vector2.zero, PlayDesign);
+            BuildStations(r);
 
             BuildWorkshop(r);
-            BuildRepairPanel(r);
             BuildVehicle(r);
             BuildConveyor(r);
             BuildShutter(r);
@@ -351,9 +352,10 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void BuildWorkshop(Refs r)
         {
-            RectTransform workshop = Node("Workshop", r.playArea);
-
-            RectTransform tray = Node("SpareTray", workshop, new Vector2(60, -472), new Vector2(210, 130));
+            // Spare tray: under the truck's nose, between the belt and the LOWER button. Robot shelf: above the truck.
+            RectTransform tray = Node("SpareTray", r.truckStation, Vector2.zero, new Vector2(210, 130));
+            tray.anchorMin = tray.anchorMax = Vector2.zero; // centre 236 / 80 from the station's bottom-left corner
+            tray.anchoredPosition = new Vector2(236f, 80f);
             Img("TrayImage", tray, S(Final + "spare_tray.png"), new Vector2(0, -16), new Vector2(210, 130));
             r.spareTray = tray.gameObject;
             r.spareContent = Node("Content", tray, new Vector2(0, 0), new Vector2(180, 70));
@@ -364,7 +366,7 @@ namespace tmkoc.robotrescue.EditorTools
             spareLayout.childForceExpandWidth = spareLayout.childForceExpandHeight = false;
 
             // The robot waits on a wall shelf; it is the rigged Build_A_Bot shown through a RenderTexture.
-            RectTransform ledge = Node("RobotLedge", workshop, new Vector2(RobotX, 150), new Vector2(260, 108));
+            RectTransform ledge = Node("RobotLedge", r.truckStation, new Vector2(74.4f, 190.2f), new Vector2(260, 108));
             Img("Ledge", ledge, S(Final + "robot_shelf.png"), new Vector2(0, -9), new Vector2(260, 108));
             r.robotSpot = Node("RobotSpot", ledge, new Vector2(0, 16), new Vector2(10, 10));
             r.robot = BuildRobot(r.robotSpot, r);
@@ -374,10 +376,28 @@ namespace tmkoc.robotrescue.EditorTools
         // ---- Rigged robot: prefab on its own layer far from the UI, a camera renders it into a RenderTexture shown by a RawImage ----
         private const float RobotViewSize = 190f;   // RawImage box (square, like the texture)
         // Right-hand side: the truck parks under the robot's shelf; the robot jumps straight down onto its roof.
-        private const float TruckX = 590f, TruckWidth = 700f;
-        private static float RobotX => TruckX + (894.5f - 641f) * TruckWidth / 1282f;
+        private const float TruckWidth = 700f;
         // Left-hand side: conveyor, shutter, crane and the LOWER button share one x.
-        private const float BeltX = -360f, BeltDrop = -50f;
+        // Play area design: 2208 x 1080 (the layout was tuned on a 19.5:9 phone). TabSwitcher widens it on wider
+        // screens and scales it down on narrower ones, so the belt station stays on the left edge and the truck
+        // station on the right edge of every device.
+        private static readonly Vector2 PlayDesign = new Vector2(2208f, 1080f);
+        // Belt station (bottom-left): the conveyor, shutter and crane share one "Machine" node scaled up so the belt is
+        // the main gameplay. Machine-local layout: conveyor at 0, shutter 220 above it, crane 207 above it.
+        private static readonly Vector2 BeltStationSize = new Vector2(1400f, 1080f);
+        private static readonly Vector2 MachinePos = new Vector2(679f, 127.5f); // from the station's bottom-left corner
+        private const float MachineScale = 1.35f, ShutterY = 250f, CraneY = 207f;
+        // Magnet reach (crane-local x). Static trays keep parts within +-370; the left limit keeps the rail's end cap on
+        // screen because the belt itself runs off the left edge. Rail, drag area and shutter are fitted to this reach.
+        // +-340 keeps the drop marker (200 wide) on the belt surface, whose far edge is narrower (+-440).
+        private const float ReachMin = -340f, ReachMax = 340f, CarriageHalf = 105f;
+        private const float RailMin = ReachMin - CarriageHalf - 10f, RailMax = ReachMax + CarriageHalf + 10f;
+        private const float DoorMin = -430f, DoorMax = 430f, DoorHeight = 120f, PostHeight = 150f;
+        // Drop markers lie flat on the visible dark belt lane, between the back rim and the front body (lane centre y
+        // 56-60 in the conveyor = -2 in Markers, about 49 tall; the brackets may overlap its edges a little).
+        private static readonly Vector2 MarkerPos = new Vector2(0f, -2f), MarkerSize = new Vector2(200f, 64f);
+        // Truck station (bottom-right): truck, robot shelf, spare tray and the LOWER button.
+        private static readonly Vector2 TruckStationSize = new Vector2(900f, 1080f);
         private const float RobotCamSize = 12f;     // ortho half-height in rig units (the rig is ~21 units tall)
         private static readonly Vector3 RigOrigin = new Vector3(5000f, 0f, 0f);
 
@@ -542,32 +562,20 @@ namespace tmkoc.robotrescue.EditorTools
             c.SetCurve(bone, typeof(Transform), prop, curve);
         }
 
-        private static void BuildRepairPanel(Refs r)
+        // Left station (conveyor + shutter + crane) and right station (truck + robot + LOWER), anchored to the play
+        // area's bottom corners.
+        private static void BuildStations(Refs r)
         {
-            // The panel hugs its slots (1-4 parts) instead of leaving an empty pill.
-            // Repair list sits top-centre above the crane rail, between the back button and the timer (80 % size).
-            Image panel = Sliced("RepairPanel", r.playArea, S(PanelFrame), new Vector2(-60, 462), new Vector2(300, 150), 2f);
-            panel.rectTransform.localScale = Vector3.one * 0.8f;
-            panel.color = new Color(1f, 1f, 1f, 0.95f);
-            r.repairGroup = panel.gameObject.AddComponent<CanvasGroup>();
-            r.stepsParent = panel.rectTransform;
-            var layout = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(26, 26, 18, 18);
-            layout.spacing = 10;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = layout.childControlHeight = false;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            r.beltStation = Node("BeltStation", r.playArea, Vector2.zero, BeltStationSize);
+            Corner(r.beltStation, new Vector2(0f, 0f), Vector2.zero);
+            r.machine = Node("Machine", r.beltStation, Vector2.zero, new Vector2(1200, 300));
+            Corner(r.machine, new Vector2(0f, 0f), Vector2.zero);
+            r.machine.pivot = new Vector2(0.5f, 0.5f);
+            r.machine.anchoredPosition = MachinePos;
+            r.machine.localScale = Vector3.one * MachineScale;
 
-            Image slotBg = Img("SlotTemplate", r.stepsParent, S(NewUI + "CommonButton.png"), Vector2.zero, new Vector2(106, 106));
-            RepairStepSlot slot = slotBg.gameObject.AddComponent<RepairStepSlot>();
-            Image icon = Img("Icon", slotBg.rectTransform, null, new Vector2(0, 5), new Vector2(78, 78));
-            Image badge = Img("NumberBadge", slotBg.rectTransform, S(NewUI + "Circle.png"), new Vector2(-40, 40), new Vector2(36, 36));
-            TextMeshProUGUI number = Txt("Number", badge.rectTransform, "1", Vector2.zero, new Vector2(36, 36), 22, Ink);
-            Image tick = Img("Tick", slotBg.rectTransform, S(NewUI + "checkbutton.png"), new Vector2(38, -36), new Vector2(40, 40));
-            Bind(slot, ("background", slotBg), ("icon", icon), ("tick", tick), ("numberBadge", badge.gameObject), ("numberText", number));
-            r.slotTemplate = slot;
+            r.truckStation = Node("TruckStation", r.playArea, Vector2.zero, TruckStationSize);
+            Corner(r.truckStation, new Vector2(1f, 0f), Vector2.zero);
         }
 
         private static void BuildVehicle(Refs r)
@@ -576,14 +584,15 @@ namespace tmkoc.robotrescue.EditorTools
             // 1282 x 877 stack). The cargo panel (x 552-1237, y 114-459) holds the grey part cut-outs, centred.
             const float width = TruckWidth, k = width / 1282f;
             Vector2 size = new Vector2(width, 877f * k);
-            r.vehicleRoot = Node("Vehicle", r.playArea, new Vector2(TruckX, -490f + size.y * 0.5f), size);
+            r.vehicleRoot = Node("Vehicle", r.truckStation, new Vector2(71.7f, -127.2f), size);
             r.vehicle = r.vehicleRoot.gameObject.AddComponent<VehicleRig>();
             RectTransform body = Stretch(Node("Body", r.vehicleRoot));
             body.pivot = new Vector2(0.5f, 0f); // squash from the ground up
 
             Vector2 P(float x, float y) => new Vector2((x - 641f) * k, (877f * 0.5f - y) * k);
-            Image wheelFront = Img("WheelFront", body, S(Final + "tyre_front.png"), P(346, 742), new Vector2(270, 270) * k);
-            Image wheelBack = Img("WheelBack", body, S(Final + "tyre_rear.png"), P(974, 742), new Vector2(270, 270) * k);
+            // Tyres centred on the body's wheel arches (circle-fitted from truck_body.png: x 340 / 945, y 701).
+            Image wheelFront = Img("WheelFront", body, S(Final + "tyre_front.png"), P(340, 701), new Vector2(270, 270) * k);
+            Image wheelBack = Img("WheelBack", body, S(Final + "tyre_rear.png"), P(945, 701), new Vector2(270, 270) * k);
             Img("VehicleImage", body, S(Final + "truck_body.png"), P(641, 363.5f), new Vector2(1282, 727) * k);
 
             RectTransform slotArea = Node("PartSlots", body, P(894.5f, 286.5f), new Vector2(685, 345) * k);
@@ -597,7 +606,7 @@ namespace tmkoc.robotrescue.EditorTools
         {
             // Layered conveyor from Assets_RobotRescue/Conveyor Belt (back rim, belt surface, front body with legs, two
             // end rollers), stacked like "Conveyor Belt.png". Coordinates are in pixels of that 1920 x 509 stack.
-            RectTransform conveyor = Node("Conveyor", r.playArea, new Vector2(BeltX, -190 + BeltDrop), new Vector2(1200, 300));
+            RectTransform conveyor = Node("Conveyor", r.machine, Vector2.zero, new Vector2(1200, 300));
             const float bk = 1040f / 1920f, stackHalf = 509f * 0.5f;
             RectTransform belt = Node("Belt", conveyor, new Vector2(0, -27), new Vector2(1040, 509f * bk));
             r.beltVisual = belt.gameObject;
@@ -605,8 +614,10 @@ namespace tmkoc.robotrescue.EditorTools
             Img("BackRim", belt, S(Final + "conveyor_back.png"), P(960, 28), new Vector2(1707, 56) * bk);
             Img("Surface", belt, S(Final + "conveyor_surface.png"), P(960, 107.5f), new Vector2(1876, 183) * bk);
             Img("Body", belt, S(Final + "conveyor_front.png"), P(960, 327.5f), new Vector2(1920, 363) * bk);
-            Image rollerL = Img("RollerLeft", belt, S(Final + "conveyor_roller_rear.png"), P(112, 299), new Vector2(160, 160) * bk);
-            Image rollerR = Img("RollerRight", belt, S(Final + "conveyor_roller_front.png"), P(1806, 299), new Vector2(160, 160) * bk);
+            // Rollers sit on the centres of the body's rounded ends (stack 112 / 1808, y 258). Spoked so the spin shows.
+            EnsureSprite(Gen + "conveyor_roller_spin.png");
+            Image rollerL = Img("RollerLeft", belt, S(Gen + "conveyor_roller_spin.png"), P(112, 258), new Vector2(160, 160) * bk);
+            Image rollerR = Img("RollerRight", belt, S(Gen + "conveyor_roller_spin.png"), P(1808, 258), new Vector2(160, 160) * bk);
             r.rollers = new[] { rollerL.rectTransform, rollerR.rectTransform };
             // Direction chevrons and the warning lights sit on the blue body, so the belt surface stays clear for the parts.
             float bandY = P(0, 256).y;
@@ -627,15 +638,15 @@ namespace tmkoc.robotrescue.EditorTools
             r.itemsLayer.gameObject.AddComponent<RectMask2D>();
             // Markers sit in an unmasked layer matching ItemsLayer, so they are never cut at the belt ends.
             // Parts stand on y = -10 (bottom pivot); the rest marker is raised so it frames a part, not its base line.
-            // At runtime CraneController locks the marker onto the part in reach and sizes it to that part.
+            // At runtime the marker only follows the crane carriage (never the belt or the parts).
             RectTransform markers = Node("Markers", conveyor, new Vector2(0, 62), new Vector2(1000, 300));
             markers.SetSiblingIndex(r.itemsLayer.GetSiblingIndex());
             SliceMarkerSprite(Final + "landing_mark.png");
-            Image marker = Img("LandingMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, 20), new Vector2(200, 75));
+            Image marker = Img("LandingMarker", markers, S(Final + "landing_mark.png"), MarkerPos, MarkerSize);
             MakeSliced(marker);
             marker.color = new Color(1f, 1f, 1f, 0.9f);
             r.landingMarker = marker.rectTransform;
-            Image ghost = Img("GhostMarker", markers, S(Final + "landing_mark.png"), new Vector2(0, 20), new Vector2(200, 75));
+            Image ghost = Img("GhostMarker", markers, S(Final + "landing_mark.png"), MarkerPos, MarkerSize);
             MakeSliced(ghost);
             ghost.color = new Color(0.3f, 1f, 0.4f, 1f);
             r.ghostMarker = ghost.rectTransform;
@@ -661,10 +672,11 @@ namespace tmkoc.robotrescue.EditorTools
 
         // landing_mark.png is four corner brackets (500 x 185). A 9-slice border around them keeps the corners crisp
         // when the marker is resized to fit a part.
-        private static void SliceMarkerSprite(string path)
+        private static void SliceMarkerSprite(string path) => SliceSprite(path, new Vector4(170, 92, 170, 92));
+
+        private static void SliceSprite(string path, Vector4 border) // left, bottom, right, top
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            var border = new Vector4(170, 92, 170, 92); // left, bottom, right, top
             if (importer == null || importer.spriteBorder == border) return;
             importer.spriteBorder = border;
             importer.SaveAndReimport();
@@ -675,26 +687,31 @@ namespace tmkoc.robotrescue.EditorTools
             image.type = Image.Type.Sliced;
             image.preserveAspect = false;
             image.fillCenter = false;
-            image.pixelsPerUnitMultiplier = 2.5f; // corners drawn at the 200 x 75 rest size's scale
+            image.pixelsPerUnitMultiplier = 3.2f; // corner brackets fit the 64-tall marker (2 x 92 px borders / 3.2 < 64)
         }
 
         private static void BuildShutter(Refs r)
         {
-            RectTransform shutter = Node("Shutter", r.playArea, new Vector2(BeltX, 30 + BeltDrop), new Vector2(1180, 192));
+            // Door spans the magnet's reach and hangs just above the tallest part; posts frame it.
+            const float doorX = (DoorMin + DoorMax) * 0.5f, doorW = DoorMax - DoorMin, postX = doorW * 0.5f + 24f;
+            RectTransform shutter = Node("Shutter", r.machine, new Vector2(doorX, ShutterY), new Vector2(doorW + 96f, PostHeight));
             r.shutterRoot = shutter.gameObject;
-            Image door = Img("Door", shutter, S(Gen + "shutter_door.png"), Vector2.zero, new Vector2(1080, 150));
+            Image door = Img("Door", shutter, S(Gen + "shutter_door.png"), Vector2.zero, new Vector2(doorW, DoorHeight));
+            door.preserveAspect = false; // stretched to the reach so it meets both posts
             door.type = Image.Type.Filled;
             door.fillMethod = Image.FillMethod.Vertical;
             door.fillOrigin = (int)Image.OriginVertical.Top;
             r.door = door;
-            Img("PostLeft", shutter, S(Gen + "shutter_post.png"), new Vector2(-564, 0), new Vector2(48, 192));
-            Img("PostRight", shutter, S(Gen + "shutter_post.png"), new Vector2(564, 0), new Vector2(48, 192));
+            Img("PostLeft", shutter, S(Gen + "shutter_post.png"), new Vector2(-postX, 0), new Vector2(48, PostHeight));
+            Img("PostRight", shutter, S(Gen + "shutter_post.png"), new Vector2(postX, 0), new Vector2(48, PostHeight));
 
             // Light panel from Assets_RobotRescue/Shutter light panel, laid out like its _ref image (490 x 897 px):
             // big lamp (dark ring + bright centre) = open / closed, three dots on the dark plate = time left.
             const float lk = 84f / 490f;
             Vector2 L(float x, float y) => new Vector2((x - 245f) * lk, (448.5f - y) * lk);
-            RectTransform indicator = Node("Indicator", shutter, new Vector2(-564, 161), new Vector2(490, 897) * lk);
+            // On top of the left post, just outside the magnet's reach.
+            RectTransform indicator = Node("Indicator", shutter, new Vector2(-postX - 6f, PostHeight * 0.5f + 897f * lk * 0.5f * 0.85f - 6f), new Vector2(490, 897) * lk);
+            indicator.localScale = Vector3.one * 0.85f;
             Img("LightPanel", indicator, S(Final + "lightpanel_body.png"), Vector2.zero, new Vector2(490, 897) * lk);
             Image gauge = Img("LampRing", indicator, S(Final + "lightpanel_round.png"), L(242, 238), new Vector2(324, 324) * lk);
             r.gauge = gauge;
@@ -704,17 +721,23 @@ namespace tmkoc.robotrescue.EditorTools
             foreach (float x in new[] { 119f, 244f, 369f })
                 dots.Add(Img("TimeDot", indicator, S(Final + "lightpanel_round.png"), L(x, 605), new Vector2(104, 104) * lk));
             r.timeDots = dots.ToArray();
-            r.stopLine = Node("StopLine", shutter, new Vector2(0, 75), new Vector2(10, 4));
+            r.stopLine = Node("StopLine", shutter, new Vector2(0, DoorHeight * 0.5f), new Vector2(10, 4));
         }
 
         private static void BuildCrane(Refs r)
         {
-            r.craneRoot = Node("Crane", r.playArea, new Vector2(BeltX, 0), new Vector2(1240, 1080));
-            Image drag = Img("DragArea", r.craneRoot, null, new Vector2(0, 40), new Vector2(1240, 740), raycast: true);
+            r.craneRoot = Node("Crane", r.machine, new Vector2(0, CraneY), new Vector2(1240, 1080));
+            Image drag = Img("DragArea", r.craneRoot, null, new Vector2((RailMin + RailMax) * 0.5f, 40), new Vector2(RailMax - RailMin + 40f, 740), raycast: true);
             drag.color = new Color(1f, 1f, 1f, 0f);
             r.dragHandle = drag.gameObject.AddComponent<CraneDragHandle>();
 
-            Img("Rail", r.craneRoot, S(Final + "rail.png"), new Vector2(0, 340), new Vector2(1200, 127f * 1200f / 1400f));
+            Image rail = Img("Rail", r.craneRoot, S(Final + "rail.png"), new Vector2((RailMin + RailMax) * 0.5f, 340), new Vector2(RailMax - RailMin, 127f * 1200f / 1400f));
+            // 9-sliced on its ~100 px end caps, so the caps keep their shape when the rail is shortened.
+            SliceSprite(Final + "rail.png", new Vector4(105, 0, 105, 0));
+            rail.sprite = S(Final + "rail.png");
+            rail.type = Image.Type.Sliced;
+            rail.preserveAspect = false;
+            rail.pixelsPerUnitMultiplier = 1400f / 1200f; // caps drawn at the rail's height scale
             Image carriage = Img("Carriage", r.craneRoot, S(Final + "carriage.png"), new Vector2(0, 340), new Vector2(210, 110));
             r.carriage = carriage.rectTransform;
             Image cable = Img("Cable", r.carriage, null, new Vector2(0, -40), new Vector2(14, 120)); // plain bar: no sprite to stretch
@@ -733,7 +756,8 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void BuildLowerButton(Refs r)
         {
-            Image bg = Img("LowerButton", r.playArea, S(NewUI + "button.png"), new Vector2(BeltX, -472), new Vector2(290, 112), raycast: true);
+            Image bg = Img("LowerButton", r.truckStation, S(NewUI + "button.png"), Vector2.zero, new Vector2(286, 112), raycast: true);
+            Corner(bg.rectTransform, new Vector2(1f, 0f), new Vector2(-194f, 50f));
             r.lowerButton = bg.gameObject.AddComponent<Button>();
             Image arrow = Img("Arrow", bg.rectTransform, S(NewUI + "up-chevron 1.png"), new Vector2(-86, 4), new Vector2(48, 48));
             arrow.rectTransform.localEulerAngles = new Vector3(0, 0, 180);
@@ -898,7 +922,7 @@ namespace tmkoc.robotrescue.EditorTools
                 ("repairManager", r.repair), ("tutorial", r.tutorial), ("pickupLine", r.pickupLine), ("lives", r.lives));
             SetFloat(r.crane, "magnetRestY", -200f);
             SetFloat(r.crane, "cableTopY", -40f);
-            SetVector2(r.crane, "carriageRange", new Vector2(-490f, 490f));
+            SetVector2(r.crane, "carriageRange", new Vector2(ReachMin, ReachMax));
             Bind(r.dragHandle, ("crane", r.crane));
 
             Bind(r.conveyor, ("itemsLayer", r.itemsLayer), ("itemTemplate", r.itemTemplate), ("beltVisual", r.beltVisual), ("trayVisual", r.trayVisual));
@@ -910,12 +934,14 @@ namespace tmkoc.robotrescue.EditorTools
             Bind(r.shutter, ("shutterRoot", r.shutterRoot), ("door", r.door), ("indicatorLight", r.indicator), ("gaugeFill", r.gauge), ("stopLine", r.stopLine));
             BindArray(r.shutter, "timeDots", r.timeDots);
 
-            Bind(r.repair, ("stepsParent", r.stepsParent), ("slotTemplate", r.slotTemplate), ("vehicle", r.vehicle), ("spareTrayContent", r.spareContent), ("flyLayer", r.flyLayer), ("spareTrayRoot", r.spareTray));
+            Bind(r.repair, ("vehicle", r.vehicle), ("spareTrayContent", r.spareContent), ("flyLayer", r.flyLayer), ("spareTrayRoot", r.spareTray));
 
-            Bind(r.rescue, ("vehicle", r.vehicle), ("vehicleRoot", r.vehicleRoot), ("robot", r.robot), ("robotLedgeSpot", r.robotSpot),
-                ("repairPanelGroup", r.repairGroup));
+            Bind(r.rescue, ("vehicle", r.vehicle), ("vehicleRoot", r.vehicleRoot), ("robot", r.robot), ("robotLedgeSpot", r.robotSpot));
 
             foreach (string fx in new[] { "fx_glow", "fx_ring", "fx_star", "fx_twinkle", "fx_puff" }) EnsureSprite(Gen + fx + ".png");
+            // The next part on ordered levels sits on the rounded card the old repair list used (9-sliced to any size).
+            SliceSprite(NewUI + "CommonButton.png", new Vector4(120, 130, 120, 120));
+            Bind(r.vehicle, ("cardSprite", S(NewUI + "CommonButton.png")));
             Bind(r.fx, ("layer", r.fxLayer), ("ambientLayer", r.ambientLayer), ("glow", S(Gen + "fx_glow.png")), ("ring", S(Gen + "fx_ring.png")),
                 ("star", S(Gen + "fx_star.png")), ("twinkle", S(Gen + "fx_twinkle.png")), ("puff", S(Gen + "fx_puff.png")));
             BindArray(r.fx, "confettiShapes", null, null, S(NewUI + "Circle.png"), S(Gen + "fx_star.png"));
@@ -933,6 +959,11 @@ namespace tmkoc.robotrescue.EditorTools
             TabSwitcher tab = mainCanvas.GetComponent<TabSwitcher>() ?? mainCanvas.AddComponent<TabSwitcher>();
             Bind(tab, ("canvasRect", (RectTransform)mainCanvas.transform));
             BindArray(tab, "scaleTargets", r.playArea);
+            SetVector2(tab, "designSize", PlayDesign);
+            var tabSo = new SerializedObject(tab);
+            tabSo.FindProperty("minScale").floatValue = 0.5f;
+            tabSo.FindProperty("resizeTargets").boolValue = true;
+            tabSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Poppins on every text in the gameplay canvas.
             foreach (TextMeshProUGUI t in mainCanvas.GetComponentsInChildren<TextMeshProUGUI>(true)) t.font = font;

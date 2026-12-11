@@ -47,11 +47,9 @@ namespace tmkoc.robotrescue
         [SerializeField] private int missesBeforeLeadHint = 2;
 
         [Header("Landing marker")]
-        [Tooltip("Extra width around a part when the marker locks onto it.")]
-        [SerializeField] private float markerPadding = 36f;
-        [SerializeField] private float markerSharpness = 18f;
-        [Tooltip("Marker alpha when it frames a part / when no part is in reach.")]
-        [SerializeField] private float markerAlpha = 0.95f, markerIdleAlpha = 0.35f;
+        [SerializeField] private float markerAlpha = 0.95f;
+        [Tooltip("Half-width of the belt surface (Markers-layer units) the drop markers must stay inside.")]
+        [SerializeField] private float markerLimit = 440f;
 
         [Header("Magnet sway")]
         [Tooltip("Degrees of lean per canvas unit/second of carriage speed.")]
@@ -78,6 +76,20 @@ namespace tmkoc.robotrescue
         public RectTransform Carriage => carriage;
         public RectTransform LowerButtonRect => (RectTransform)lowerButton.transform;
         public RectTransform LandingMarker => landingMarker;
+        // For the tutorial's ghost crane.
+        public RectTransform MagnetRect => magnet;
+        public RectTransform CableRect => cable;
+        public float MagnetRestY => magnetRestY;
+        public float CableTopY => cableTopY;
+        public float CableOverlap => cableOverlap;
+        public float PickupLocalY => LocalYOf(pickupLine);
+        public ShutterController Shutter => shutter;
+        // Keeps a drop marker (Markers-layer x) fully on the belt surface.
+        public float ClampMarkerX(float x)
+        {
+            float half = markerLimit - landingMarker.sizeDelta.x * 0.5f;
+            return Mathf.Clamp(x, -half, half);
+        }
         public event Action OnPlayerInteracted;
 
         private void Awake()
@@ -204,32 +216,21 @@ namespace tmkoc.robotrescue
             cable.sizeDelta = new Vector2(cable.sizeDelta.x, Mathf.Max(0f, cableTopY - magnetTop + cableOverlap));
         }
 
-        // The marker frames the part a pickup would grab right now (same check as Lower). With nothing in reach it
-        // follows the magnet at its resting size, so it never sits half on one part and half on the next.
+        // The marker shows where the magnet will drop: it sits on the belt straight below the carriage and only moves when
+        // the crane moves (never with the belt, the parts or the magnet's sway). Fixed size and colour.
         private void UpdateLandingMarker()
         {
+            // A part in reach makes the LOWER button breathe (same check as Lower), but never moves the marker.
+            BeltItem item = IsBusy || !inputEnabled ? null : conveyor.FindItemAt(magnet.position.x, WorldPickupTolerance());
+            lockedOnPart = item != null && conveyor.IsVisible(item, 40f);
+
             if (!landingMarker.gameObject.activeSelf) return;
             RectTransform parent = (RectTransform)landingMarker.parent;
-            Vector2 targetPos = new Vector2(parent.InverseTransformPoint(magnet.position).x, markerRestPos.y);
-            Vector2 targetSize = markerRestSize;
-            BeltItem item = IsBusy ? null : conveyor.FindItemAt(magnet.position.x, WorldPickupTolerance());
-            if (item != null && !conveyor.IsVisible(item, 40f)) item = null; // never lock onto a part fading off the belt end
-            lockedOnPart = item != null;
-            float alpha = item != null || IsBusy ? markerAlpha : markerIdleAlpha;
-            if (item != null)
-            {
-                Vector3 centre = item.Rect.TransformPoint(item.Rect.rect.center);
-                Vector3 local = parent.InverseTransformPoint(centre);
-                Vector2 itemSize = item.Rect.rect.size * (item.Rect.lossyScale.x / Mathf.Max(0.0001f, parent.lossyScale.x));
-                // The marker is 9-sliced, so its corner brackets stay crisp at any size.
-                targetSize = new Vector2(Mathf.Max(itemSize.x + markerPadding, 140f), Mathf.Max(itemSize.y + markerPadding * 0.7f, markerRestSize.y));
-                targetPos = new Vector2(local.x, local.y);
-            }
-            float k = 1f - Mathf.Exp(-markerSharpness * Time.deltaTime);
-            landingMarker.anchoredPosition = Vector2.Lerp(landingMarker.anchoredPosition, targetPos, k);
-            landingMarker.sizeDelta = Vector2.Lerp(landingMarker.sizeDelta, targetSize, k);
+            float x = ClampMarkerX(parent.InverseTransformPoint(carriage.TransformPoint(Vector3.zero)).x);
+            landingMarker.anchoredPosition = new Vector2(x, markerRestPos.y);
+            landingMarker.sizeDelta = markerRestSize;
             Color c = markerImage.color;
-            c.a = Mathf.Lerp(c.a, alpha, k);
+            c.a = markerAlpha;
             markerImage.color = c;
         }
 
@@ -349,9 +350,11 @@ namespace tmkoc.robotrescue
             switch (repairManager.Evaluate(item.Type))
             {
                 case RepairManager.Outcome.Fit:
+                    conveyor.Forget(item);
                     yield return repairManager.FitPart(item);
                     break;
                 case RepairManager.Outcome.Spare:
+                    conveyor.Forget(item);
                     yield return repairManager.SendToSpare(item);
                     break;
                 case RepairManager.Outcome.TooEarly:

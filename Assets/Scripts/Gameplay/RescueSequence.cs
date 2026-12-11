@@ -14,7 +14,6 @@ namespace tmkoc.robotrescue
         [SerializeField] private RectTransform vehicleRoot;
         [SerializeField] private RectTransform robot;
         [SerializeField] private RectTransform robotLedgeSpot;
-        [SerializeField] private CanvasGroup repairPanelGroup;
 
         [Header("Timing")]
         [SerializeField] private float jumpDuration = 0.9f;
@@ -43,7 +42,6 @@ namespace tmkoc.robotrescue
             robot.anchoredPosition = Vector2.zero;
             robot.localScale = Vector3.one;
             robot.localRotation = Quaternion.identity;
-            repairPanelGroup.alpha = 1f;
             UiFx.Instance?.Clear();
         }
 
@@ -51,7 +49,6 @@ namespace tmkoc.robotrescue
         {
             SoundManager sound = GameManager.Instance.SoundManager;
             UiFx fx = UiFx.Instance;
-            repairPanelGroup.DOFade(0f, 0.3f).SetLink(gameObject);
             float rescueVoice = sound.PlayRescue();
             float voiceEnds = Time.time + Mathf.Max(0f, rescueVoice);
 

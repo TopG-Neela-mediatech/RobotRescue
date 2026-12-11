@@ -34,6 +34,9 @@ namespace tmkoc.robotrescue
         [SerializeField] private float edgeFade = 110f;
 
         private readonly List<BeltItem> items = new List<BeltItem>();
+        // Where each lifted part belongs on the belt (itemsLayer x), kept moving with the belt until it is fitted or returned.
+        private readonly Dictionary<BeltItem, float> slots = new Dictionary<BeltItem, float>();
+        private readonly List<BeltItem> slotKeys = new List<BeltItem>();
         private LevelData level;
         private float loopLength;
         private float direction = 1f;
@@ -87,7 +90,8 @@ namespace tmkoc.robotrescue
                 }
                 else
                 {
-                    float span = Mathf.Min(visibleWidth - 260f, (count - 1) * 300f);
+                    // Within the magnet's reach (+-340) so every tray part sits under a full drop marker.
+                    float span = Mathf.Min(680f, (count - 1) * 300f);
                     x = count == 1 ? 0f : -span * 0.5f + i * span / (count - 1);
                 }
                 item.Rect.anchoredPosition = new Vector2(x, itemBaseY);
@@ -137,6 +141,13 @@ namespace tmkoc.robotrescue
                 p.x = Wrap(p.x + dx);
                 item.Rect.anchoredPosition = p;
                 ApplyEdgeFade(item);
+            }
+            // Lifted parts keep their gap on the belt: the empty slot rides along with the others.
+            if (slots.Count > 0)
+            {
+                slotKeys.Clear();
+                slotKeys.AddRange(slots.Keys);
+                foreach (BeltItem key in slotKeys) slots[key] = Wrap(slots[key] + dx);
             }
             foreach (RectTransform r in rollers) r.Rotate(0f, 0f, -dx * 1.2f);
         }
@@ -269,26 +280,57 @@ namespace tmkoc.robotrescue
         public void Detach(BeltItem item)
         {
             items.Remove(item);
+            slots[item] = item.Rect.anchoredPosition.x; // its place on the belt is kept free while it is lifted
             item.Rect.DOKill(true);
             Color c = item.Image.color; c.a = 1f; item.Image.color = c;
         }
 
-        // An early repair part (or any dropped part) lands back on the belt below where it was released.
+        // A part picked too early hops back into its own place on the belt (which kept moving with the belt while it was
+        // lifted), so it never lands on top of another part.
         public void ReturnItem(BeltItem item, float dropDuration)
         {
-            Vector3 world = item.Rect.position;
-            item.Rect.SetParent(itemsLayer, true);
+            item.Rect.DOKill();
+            // Hop in the unmasked conveyor layer (ItemsLayer clips anything above the belt), positioned in ItemsLayer
+            // coordinates, then drop into ItemsLayer on landing.
+            item.Rect.SetParent(itemsLayer.parent, true);
+            item.Rect.SetSiblingIndex(itemsLayer.GetSiblingIndex() + 1);
             item.Rect.localScale = Vector3.one;
             item.Rect.localRotation = Quaternion.identity;
-            float localX = item.Rect.anchoredPosition.x;
-            item.Rect.DOAnchorPos(new Vector2(localX, itemBaseY), dropDuration)
-                .SetEase(Ease.OutBounce)
+            Vector2 start = itemsLayer.InverseTransformPoint(item.Rect.position);
+            if (!slots.ContainsKey(item)) slots[item] = start.x;
+            float hop = Mathf.Max(40f, (start.y - itemBaseY) * 0.25f);
+            float t = 0f;
+            DOTween.To(() => t, v =>
+                {
+                    t = v;
+                    if (item == null) return;
+                    // Follow the moving slot: shortest way round the loop from where the part was let go.
+                    float target = slots.TryGetValue(item, out float sx) ? sx : start.x;
+                    float x = start.x + Wrap(target - start.x) * Ease01(v);
+                    float y = Mathf.Lerp(start.y, itemBaseY, v * v) + Mathf.Sin(v * Mathf.PI) * hop;
+                    item.Rect.position = itemsLayer.TransformPoint(new Vector3(Wrap(x), y, 0f));
+                    ApplyEdgeFade(item);
+                }, 1f, dropDuration)
+                .SetEase(Ease.Linear)
+                .SetTarget(item.Rect)
                 .SetLink(item.gameObject)
                 .OnComplete(() =>
                 {
+                    float x = slots.TryGetValue(item, out float sx) ? sx : start.x;
+                    slots.Remove(item);
+                    item.Rect.SetParent(itemsLayer, false);
+                    item.Rect.localScale = Vector3.one;
+                    item.Rect.anchoredPosition = new Vector2(x, itemBaseY);
+                    item.Rect.DOPunchScale(new Vector3(0.12f, -0.12f, 0f), 0.25f, 6, 0.5f).SetLink(item.gameObject);
+                    ApplyEdgeFade(item);
                     if (!items.Contains(item)) items.Add(item);
                 });
         }
+
+        private static float Ease01(float v) => v * v * (3f - 2f * v);
+
+        // A lifted part that went to the truck or the spare tray frees its place on the belt.
+        public void Forget(BeltItem item) => slots.Remove(item);
 
         // Where an item will be (world x) after `seconds`, following the belt. Ignores reversals.
         public float PredictWorldX(BeltItem item, float seconds)
@@ -324,6 +366,14 @@ namespace tmkoc.robotrescue
                 Destroy(item.gameObject);
             }
             items.Clear();
+            // A part still hopping back to the belt is not in `items` yet.
+            foreach (BeltItem item in slots.Keys)
+            {
+                if (item == null || item.Rect.parent != itemsLayer.parent) continue;
+                item.Rect.DOKill();
+                Destroy(item.gameObject);
+            }
+            slots.Clear();
         }
     }
 }

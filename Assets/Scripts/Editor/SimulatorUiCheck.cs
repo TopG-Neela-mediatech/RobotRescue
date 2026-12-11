@@ -23,14 +23,13 @@ namespace tmkoc.robotrescue.EditorTools
         static readonly string[] HudPaths = { "HUD/PlayschoolBackButton", "HUD/TimerLivesPanel" };
         static readonly string[] PlayPaths =
         {
-            "LevelMain/PlayArea/Workshop/RobotLedge",
-            "LevelMain/PlayArea/Workshop/SpareTray",
-            "LevelMain/PlayArea/RepairPanel",
-            "LevelMain/PlayArea/Vehicle",
-            "LevelMain/PlayArea/Crane/Rail",
-            "LevelMain/PlayArea/Conveyor/Belt",
-            "LevelMain/PlayArea/Shutter",
-            "LevelMain/PlayArea/LowerButton",
+            "LevelMain/PlayArea/TruckStation/RobotLedge",
+            "LevelMain/PlayArea/TruckStation/SpareTray",
+            "LevelMain/PlayArea/TruckStation/Vehicle",
+            "LevelMain/PlayArea/TruckStation/LowerButton",
+            "LevelMain/PlayArea/BeltStation/Machine/Crane/Rail",
+            "LevelMain/PlayArea/BeltStation/Machine/Shutter",
+            // The belt deliberately runs off the bottom edge, so it is not checked for being on screen.
         };
 
         static object Main()

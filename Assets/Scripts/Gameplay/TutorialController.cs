@@ -1,46 +1,102 @@
 using System.Collections;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace tmkoc.robotrescue
 {
-    // Hand cue: drags along the rail from the carriage to where the magnet should be, then taps Lower.
-    // It only demonstrates; the carriage itself does not move. Plays on the first level and after idling.
+    /// <summary>
+    /// Move hint (same idea as Melt the Ice): a hand presses the crane and drags ONE faint, dark silhouette of it
+    /// (carriage + cable + magnet) out from behind the real one, along the rail until it hangs over the part to pick
+    /// (ahead of it on a moving belt). Then the hand taps LOWER and the silhouette magnet drops onto the part and lifts
+    /// again. The silhouette fades and the demo repeats until the child touches the crane or LOWER.
+    /// Level 1 shows it from the start; on every level it comes back after idleDelay seconds without a touch.
+    /// Only the silhouette moves: the real crane never moves by itself.
+    /// </summary>
     public class TutorialController : MonoBehaviour
     {
         [SerializeField] private RectTransform hand;
+        [Tooltip("Fingertip offset from what the hand presses (hand-parent units).")]
         [SerializeField] private Vector2 handOffset = new Vector2(30f, -60f);
+        [Tooltip("Green drop marker that follows the silhouette along the belt.")]
         [SerializeField] private RectTransform ghostMarker;
         [SerializeField] private CraneController crane;
         [SerializeField] private ConveyorController conveyor;
         [SerializeField] private RepairManager repairManager;
 
+        [Header("Silhouette")]
+        [SerializeField] private Color ghostColour = new Color(0.06f, 0.22f, 0.42f, 0.45f);
+
         [Header("Timing")]
         [SerializeField] private float idleDelay = 10f;
-        [SerializeField] private float moveDuration = 0.5f;
-        [SerializeField] private float dragDuration = 1.1f;
-        [SerializeField] private float tapDuration = 0.22f;
-        [SerializeField] private int firstLevelRepeats = 3;
+        [SerializeField] private float fadeTime = 0.25f;
+        [SerializeField] private float dragDuration = 1.3f;
+        [SerializeField] private float moveDuration = 0.55f;
+        [SerializeField] private float pressDuration = 0.15f;
+        [SerializeField] private float holdAtPart = 0.35f;
+        [SerializeField] private float pauseBetween = 0.6f;
+        [Tooltip("Longest the hand waits on LOWER for a closed shutter to open.")]
+        [SerializeField] private float maxShutterWait = 5f;
 
-        private Coroutine idleRoutine;
+        private RectTransform ghost, ghostCable, ghostMagnet;
+        private CanvasGroup ghostGroup, handGroup;
         private Coroutine demoRoutine;
         private float idleTimer;
         private bool watching;
-        private int forcedDemosLeft;
 
         public bool IsShowing => demoRoutine != null;
 
         private void Awake()
         {
-            HideHand();
+            BuildGhost();
+            handGroup = hand.GetComponent<CanvasGroup>();
+            if (handGroup == null) handGroup = hand.gameObject.AddComponent<CanvasGroup>();
+            handGroup.blocksRaycasts = false;
+            handGroup.interactable = false;
+            HideAll();
         }
 
-        // First level: repeat the demo until the child touches the crane.
-        public void StartFirstLevelDemo()
+        // One faint copy of the carriage, cable and magnet, sitting behind the real carriage until the hand drags it out.
+        private void BuildGhost()
         {
-            forcedDemosLeft = firstLevelRepeats;
-            StartDemo(false);
+            RectTransform carriage = crane.Carriage;
+            ghost = Copy("CraneGhost", carriage, carriage.parent);
+            ghost.SetSiblingIndex(carriage.GetSiblingIndex()); // behind the real crane
+            ghostGroup = ghost.gameObject.AddComponent<CanvasGroup>();
+            ghostGroup.blocksRaycasts = false;
+            ghostGroup.interactable = false;
+            ghostCable = Copy("Cable", crane.CableRect, ghost);
+            ghostMagnet = Copy("Magnet", crane.MagnetRect, ghost);
+            ghost.gameObject.SetActive(false);
         }
+
+        private RectTransform Copy(string name, RectTransform source, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.layer = source.gameObject.layer;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = source.anchorMin;
+            rt.anchorMax = source.anchorMax;
+            rt.pivot = source.pivot;
+            rt.sizeDelta = source.sizeDelta;
+            rt.anchoredPosition = source.anchoredPosition;
+            var src = source.GetComponent<Image>();
+            var img = go.GetComponent<Image>();
+            if (src != null)
+            {
+                img.sprite = src.sprite;
+                img.type = src.type;
+                img.preserveAspect = src.preserveAspect;
+                img.pixelsPerUnitMultiplier = src.pixelsPerUnitMultiplier;
+            }
+            img.color = ghostColour;
+            img.raycastTarget = false;
+            return rt;
+        }
+
+        // Level 1: the demo runs from the start until the child touches the crane.
+        public void StartFirstLevelDemo() => StartDemo(false, true);
 
         public void StartIdleWatch()
         {
@@ -51,29 +107,28 @@ namespace tmkoc.robotrescue
         public void StopAll()
         {
             watching = false;
-            forcedDemosLeft = 0;
             StopDemo();
         }
 
+        // Any touch on the crane or LOWER hides the demo; the idle timer starts again.
         public void NotifyPlayerInteracted()
         {
             idleTimer = 0f;
-            forcedDemosLeft = 0;
             StopDemo();
         }
 
-        // Level 2+: after repeated misses, demonstrate positioning ahead of the moving target.
+        // After repeated misses on a moving belt: one demo of dropping ahead of the part.
         public void ShowLeadHint()
         {
             GameManager.Instance.SoundManager.PlayLeadHint();
-            StartDemo(false);
+            StartDemo(false, false);
         }
 
-        // Hint button: one demo toward the current part (the voice line is played by the HUD).
+        // Hint request: one demo toward the current part (the voice line is played by the caller).
         public void ShowHint()
         {
             idleTimer = 0f;
-            StartDemo(false);
+            StartDemo(false, false);
         }
 
         private void Update()
@@ -88,58 +143,129 @@ namespace tmkoc.robotrescue
             if (idleTimer >= idleDelay)
             {
                 idleTimer = 0f;
-                StartDemo(true);
+                StartDemo(true, true);
             }
         }
 
-        private void StartDemo(bool withVoice)
+        private void StartDemo(bool withVoice, bool loop)
         {
             StopDemo();
-            demoRoutine = StartCoroutine(DemoRoutine(withVoice));
+            demoRoutine = StartCoroutine(DemoRoutine(withVoice, loop));
         }
 
         private void StopDemo()
         {
             if (demoRoutine != null) { StopCoroutine(demoRoutine); demoRoutine = null; }
-            HideHand();
+            HideAll();
         }
 
-        private IEnumerator DemoRoutine(bool withVoice)
+        private IEnumerator DemoRoutine(bool withVoice, bool loop)
         {
             if (withVoice) GameManager.Instance.SoundManager.PlayIdle();
             do
             {
                 BeltItem target = FindTarget();
-                if (target == null) break;
-                repairManager.PulseCurrentSlot();
+                if (target == null) { yield return new WaitForSeconds(0.5f); continue; }
+                repairManager.PulseCurrentSlot(); // the truck shows which part
 
-                // Aim where the target will be when the magnet arrives (ahead of it on a moving belt).
-                float demoTime = moveDuration + dragDuration + 2f * tapDuration;
-                float aimWorldX = crane.ClampWorldX(conveyor.PredictWorldX(target, demoTime + crane.LowerDuration));
+                RectTransform carriage = crane.Carriage;
+                RectTransform craneRoot = (RectTransform)carriage.parent;
+                // Aim where the part will be when the silhouette magnet reaches it (ahead of it on a moving belt).
+                float untilTouch = fadeTime + pressDuration + dragDuration + moveDuration + pressDuration + crane.LowerDuration;
+                float aimWorldX = crane.ClampWorldX(conveyor.PredictWorldX(target, untilTouch));
+                float aimLocalX = craneRoot.InverseTransformPoint(new Vector3(aimWorldX, 0f, 0f)).x;
 
-                RectTransform parent = (RectTransform)hand.parent;
-                Vector2 start = LocalPoint(parent, new Vector3(crane.CarriageWorldX, crane.Carriage.position.y, 0f)) + handOffset;
-                Vector2 end = LocalPoint(parent, new Vector3(aimWorldX, crane.Carriage.position.y, 0f)) + handOffset;
-                Vector2 button = LocalPoint(parent, crane.LowerButtonRect.position) + handOffset;
-
-                ShowGhost(aimWorldX, target);
+                // Start hidden behind the real crane, magnet at rest.
+                ghost.gameObject.SetActive(true);
+                ghost.anchoredPosition = carriage.anchoredPosition;
+                ghost.localRotation = Quaternion.identity;
+                SetGhostMagnetY(crane.MagnetRestY);
+                ghostGroup.alpha = 0f;
                 hand.gameObject.SetActive(true);
                 hand.localScale = Vector3.one;
-                hand.anchoredPosition = start + new Vector2(0f, -80f);
-                yield return hand.DOAnchorPos(start, moveDuration).SetEase(Ease.OutSine).WaitForCompletion();
-                yield return hand.DOScale(0.85f, tapDuration).WaitForCompletion();
-                yield return hand.DOAnchorPos(end, dragDuration).SetEase(Ease.InOutSine).WaitForCompletion();
-                yield return hand.DOScale(1f, tapDuration).WaitForCompletion();
-                yield return hand.DOAnchorPos(button, moveDuration).SetEase(Ease.InOutSine).WaitForCompletion();
-                yield return hand.DOPunchScale(Vector3.one * -0.2f, 0.35f, 4, 0.5f).WaitForCompletion();
-                yield return new WaitForSeconds(0.4f);
-                HideHand();
-                yield return new WaitForSeconds(0.6f);
-                forcedDemosLeft--;
-            } while (forcedDemosLeft > 0);
+                handGroup.alpha = 0f;
+                HandOn(ghost);
+                ShowGhostMarker();
 
-            HideHand();
+                // Fade in on the crane, press, and drag the silhouette out along the rail over the part.
+                Sequence drag = DOTween.Sequence().SetId(this).SetLink(gameObject);
+                drag.Append(ghostGroup.DOFade(1f, fadeTime));
+                drag.Join(handGroup.DOFade(1f, fadeTime));
+                drag.Append(hand.DOScale(0.88f, pressDuration).SetEase(Ease.OutQuad));
+                drag.Append(ghost.DOAnchorPosX(aimLocalX, dragDuration).SetEase(Ease.InOutSine)
+                    .OnUpdate(() => { HandOn(ghost); FollowGhostMarker(); }));
+                drag.Append(hand.DOScale(1f, pressDuration));
+                yield return drag.WaitForCompletion();
+
+                // Over to LOWER, wait for an open shutter if there is one, press it.
+                Vector2 button = HandPoint(crane.LowerButtonRect.position);
+                yield return hand.DOAnchorPos(button, moveDuration).SetEase(Ease.InOutSine).SetId(this).SetLink(gameObject).WaitForCompletion();
+                ShutterController shutter = crane.Shutter;
+                float waited = 0f;
+                while (shutter != null && shutter.IsActive && !shutter.IsOpen && waited < maxShutterWait)
+                {
+                    waited += Time.deltaTime;
+                    yield return null;
+                }
+                yield return hand.DOScale(0.85f, pressDuration).SetEase(Ease.OutQuad).SetLink(gameObject).WaitForCompletion();
+                hand.DOScale(1f, pressDuration).SetLink(gameObject);
+
+                // The silhouette magnet drops onto the part, sparkles, and lifts again.
+                float rest = crane.MagnetRestY, bottom = crane.PickupLocalY;
+                yield return DOTween.To(() => rest, SetGhostMagnetY, bottom, crane.LowerDuration).SetEase(Ease.InQuad)
+                    .SetId(this).SetLink(gameObject).WaitForCompletion();
+                UiFx.Instance?.Shine(ghostMagnet.position, 120f);
+                yield return new WaitForSeconds(holdAtPart);
+                yield return DOTween.To(() => bottom, SetGhostMagnetY, rest, crane.LowerDuration * 0.8f).SetEase(Ease.OutQuad)
+                    .SetId(this).SetLink(gameObject).WaitForCompletion();
+
+                // Fade away and start again from the real crane.
+                Sequence fade = DOTween.Sequence().SetId(this).SetLink(gameObject);
+                fade.Append(ghostGroup.DOFade(0f, fadeTime * 1.4f));
+                fade.Join(handGroup.DOFade(0f, fadeTime * 1.4f));
+                yield return fade.WaitForCompletion();
+                HideAll();
+                yield return new WaitForSeconds(pauseBetween);
+            } while (loop);
+
+            HideAll();
             demoRoutine = null;
+        }
+
+        // Same cable maths as the real crane: the cable runs from the carriage down to the magnet's top.
+        private void SetGhostMagnetY(float y)
+        {
+            Vector2 p = ghostMagnet.anchoredPosition;
+            p.y = y;
+            ghostMagnet.anchoredPosition = p;
+            float magnetTop = y + ghostMagnet.rect.height;
+            ghostCable.anchoredPosition = new Vector2(0f, crane.CableTopY);
+            ghostCable.sizeDelta = new Vector2(ghostCable.sizeDelta.x, Mathf.Max(0f, crane.CableTopY - magnetTop + crane.CableOverlap));
+        }
+
+        private void HandOn(RectTransform target) => hand.anchoredPosition = HandPoint(target.position);
+
+        private Vector2 HandPoint(Vector3 world) => (Vector2)((RectTransform)hand.parent).InverseTransformPoint(world) + handOffset;
+
+        // The green drop marker rides on the belt under the silhouette (same size and height as the real marker).
+        private void ShowGhostMarker()
+        {
+            if (ghostMarker == null) return;
+            RectTransform real = crane.LandingMarker;
+            ghostMarker.sizeDelta = real.sizeDelta;
+            ghostMarker.DOKill(true);
+            ghostMarker.localScale = Vector3.one;
+            FollowGhostMarker();
+            ghostMarker.gameObject.SetActive(true);
+            ghostMarker.DOScale(1.1f, 0.4f).SetLoops(-1, LoopType.Yoyo).SetLink(ghostMarker.gameObject);
+        }
+
+        private void FollowGhostMarker()
+        {
+            if (ghostMarker == null) return;
+            RectTransform parent = (RectTransform)ghostMarker.parent;
+            float x = crane.ClampMarkerX(parent.InverseTransformPoint(ghost.position).x);
+            ghostMarker.anchoredPosition = new Vector2(x, crane.LandingMarker.anchoredPosition.y);
         }
 
         // Ordered levels: the current step. Otherwise the nearest missing part that is on the belt.
@@ -160,40 +286,21 @@ namespace tmkoc.robotrescue
             return best;
         }
 
-        // Same framing as the crane's landing marker: sized to the target part, centred on it, kept on the belt.
-        private void ShowGhost(float worldX, BeltItem target)
+        private void HideAll()
         {
-            if (ghostMarker == null) return;
-            RectTransform parent = (RectTransform)ghostMarker.parent;
-            Vector2 size = ghostMarker.sizeDelta;
-            float y = ghostMarker.anchoredPosition.y;
-            if (target != null)
-            {
-                Vector2 itemSize = target.Rect.rect.size * (target.Rect.lossyScale.x / Mathf.Max(0.0001f, parent.lossyScale.x));
-                size = new Vector2(Mathf.Max(itemSize.x + 36f, 140f), Mathf.Max(itemSize.y + 25f, 75f));
-                y = parent.InverseTransformPoint(target.Rect.TransformPoint(target.Rect.rect.center)).y;
-            }
-            float half = parent.rect.width * 0.5f - size.x * 0.5f;
-            float x = Mathf.Clamp(parent.InverseTransformPoint(new Vector3(worldX, 0f, 0f)).x, -half, half);
-            ghostMarker.sizeDelta = size;
-            ghostMarker.anchoredPosition = new Vector2(x, y);
-            ghostMarker.gameObject.SetActive(true);
-            ghostMarker.DOKill(true);
-            ghostMarker.localScale = Vector3.one;
-            ghostMarker.DOScale(1.15f, 0.4f).SetLoops(-1, LoopType.Yoyo).SetLink(ghostMarker.gameObject);
-        }
-
-        private static Vector2 LocalPoint(RectTransform parent, Vector3 world)
-        {
-            return parent.InverseTransformPoint(world);
-        }
-
-        private void HideHand()
-        {
+            DOTween.Kill(this);
             if (hand != null)
             {
                 hand.DOKill();
+                hand.localScale = Vector3.one;
+                if (handGroup != null) { handGroup.DOKill(); handGroup.alpha = 1f; }
                 hand.gameObject.SetActive(false);
+            }
+            if (ghost != null)
+            {
+                ghost.DOKill();
+                if (ghostGroup != null) ghostGroup.DOKill();
+                ghost.gameObject.SetActive(false);
             }
             if (ghostMarker != null)
             {

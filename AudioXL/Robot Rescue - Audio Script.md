@@ -21,14 +21,12 @@ Others
   EventSystem
 MainCanvas                 Canvas + CanvasScaler (1920x1080, match height) + TabSwitcher
   BGPanel/Background
-  LevelMain/PlayArea       1920x1080 gameplay, scaled down on tablets by TabSwitcher
-    Workshop (SpareTray, RobotLedge)
-    RepairPanel/Steps
-    Vehicle/Body           VehicleRig: wheels, PartSlots (grey cut-outs, filled by fitted parts), robot seat
-    Conveyor               belt / tray, chevrons, warning lights, ItemsLayer
-    Shutter                door, posts, indicator light + gauge
-    Crane                  DragArea, Rail, Carriage/Cable + Magnet
-    LowerButton
+  LevelMain/PlayArea       2208x1080 design; TabSwitcher widens it on wider screens and scales it down on narrower ones
+    BeltStation            anchored bottom-left
+      Machine (x1.35)      Conveyor (belt / tray, chevrons, warning lights, ItemsLayer), Shutter (door, posts,
+                           indicator light + gauge), Crane (DragArea, Rail, Carriage/Cable + Magnet)
+    TruckStation           anchored bottom-right: Vehicle/Body (VehicleRig: wheels, PartSlots = the repair list as grey
+                           cut-outs, the next one glows on ordered levels; robot seat), RobotLedge, SpareTray, LowerButton
     FlyLayer, TutorialHand
   FxLayer                  pooled UI particles (UiFx): sparks, stars, puffs, trails, confetti
   HUD                      SafeAreaFitter: PlayschoolBackButton, TimerPill, LivesPill (NewUI icons; no hint button, the idle tutorial is the help)

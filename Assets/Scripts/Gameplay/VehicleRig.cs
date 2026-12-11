@@ -22,9 +22,22 @@ namespace tmkoc.robotrescue
         [SerializeField] private float fill = 0.86f;
         [Tooltip("Parts wider than this (width / height) get a row of their own when there are three or more parts.")]
         [SerializeField] private float wideAspect = 1.8f;
+        [Tooltip("A row of only wide parts (the axle) may take at most this share of the slot area's width.")]
+        [SerializeField] private float wideFill = 0.6f;
 
-        private const string SilhouetteName = "Silhouette";
+        [Header("Next part (ordered levels)")]
+        [Tooltip("Rounded card (9-sliced) drawn behind the cut-out of the part to pick next, like the old repair list.")]
+        [SerializeField] private Sprite cardSprite;
+        [SerializeField] private Color cardColor = new Color(0.62f, 0.93f, 0.6f, 1f);
+        [SerializeField] private Vector2 cardPadding = new Vector2(34f, 26f);
+        [Tooltip("Corner size of the sliced card (higher = smaller corners).")]
+        [SerializeField] private float cardCornerScale = 4f;
+        [Tooltip("Alpha of cut-outs that have to wait their turn.")]
+        [SerializeField] private float waitingAlpha = 0.35f;
+
+        private const string SilhouetteName = "Silhouette", GlowName = "NextCard";
         private readonly Dictionary<PartType, RectTransform> slots = new Dictionary<PartType, RectTransform>();
+        private PartType highlighted = PartType.None;
 
         public RectTransform Body => body;
         public RectTransform RobotSeat => robotSeat;
@@ -37,6 +50,7 @@ namespace tmkoc.robotrescue
             body.anchoredPosition = Vector2.zero;
             body.localScale = Vector3.one;
             slots.Clear();
+            highlighted = PartType.None;
             // Unparent first: Destroy is deferred and the new cut-outs are added in the same frame.
             for (int i = slotArea.childCount - 1; i >= 0; i--) { Transform c = slotArea.GetChild(i); c.SetParent(null, false); Destroy(c.gameObject); }
         }
@@ -69,8 +83,10 @@ namespace tmkoc.robotrescue
             for (int r = 0; r < rows.Count; r++)
             {
                 float aspectSum = 0f;
-                foreach (PartInfo p in rows[r]) aspectSum += Aspect(p);
-                heights[r] = Mathf.Min(rowMax, (area.x * fill - slotGap * (rows[r].Count - 1)) / aspectSum);
+                bool allWide = true;
+                foreach (PartInfo p in rows[r]) { aspectSum += Aspect(p); allWide &= Aspect(p) > wideAspect; }
+                float widthLimit = area.x * (allWide ? wideFill : fill);
+                heights[r] = Mathf.Min(rowMax, (widthLimit - slotGap * (rows[r].Count - 1)) / aspectSum);
                 total += heights[r];
             }
 
@@ -108,11 +124,84 @@ namespace tmkoc.robotrescue
             img.color = info.cutout != null ? Color.white : new Color(0.7f, 0.7f, 0.7f, 1f);
             img.preserveAspect = true;
             img.raycastTarget = false;
-            // Cut-outs pop in one by one, then softly breathe: "fill me".
+            // Cut-outs pop in one by one; HighlightNext then sets how each one breathes.
             rt.localScale = Vector3.zero;
             rt.DOScale(1f, 0.35f).SetEase(Ease.OutBack).SetDelay(0.3f + (slotArea.childCount - 1) * 0.1f).SetLink(go);
-            img.DOFade(0.6f, 0.9f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetDelay(0.8f).SetLink(go);
+
+            // Green card behind the cut-out, shown only while this is the part to pick next.
+            if (cardSprite != null)
+            {
+                var cardGo = new GameObject(GlowName, typeof(RectTransform), typeof(Image));
+                var g = (RectTransform)cardGo.transform;
+                g.SetParent(slot, false);
+                g.SetAsFirstSibling();
+                g.sizeDelta = size + cardPadding;
+                var gi = cardGo.GetComponent<Image>();
+                gi.sprite = cardSprite;
+                gi.type = Image.Type.Sliced;
+                gi.pixelsPerUnitMultiplier = cardCornerScale;
+                gi.color = new Color(cardColor.r, cardColor.g, cardColor.b, 0f);
+                gi.raycastTarget = false;
+                cardGo.SetActive(false);
+            }
             return slot;
+        }
+
+        // Ordered levels: the next part's cut-out sits on a green card, gently grows and shrinks and stays bright;
+        // the later ones wait dimmed.
+        // PartType.None (any order) = every cut-out softly breathes "fill me".
+        public void HighlightNext(PartType next)
+        {
+            highlighted = next;
+            foreach (KeyValuePair<PartType, RectTransform> pair in slots)
+            {
+                RectTransform slot = pair.Value;
+                Transform sil = slot.Find(SilhouetteName);
+                Transform glow = slot.Find(GlowName);
+                bool isNext = next != PartType.None && pair.Key == next;
+                if (sil != null)
+                {
+                    var img = sil.GetComponent<Image>();
+                    DOTween.Kill(img);
+                    if (next == PartType.None)
+                    {
+                        img.DOFade(1f, 0.25f).SetLink(img.gameObject).OnComplete(() =>
+                            img.DOFade(0.6f, 0.9f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(img.gameObject));
+                    }
+                    else img.DOFade(isNext ? 1f : waitingAlpha, 0.3f).SetLink(img.gameObject);
+                }
+                slot.DOKill();
+                if (isNext)
+                {
+                    slot.localScale = Vector3.one;
+                    slot.DOScale(1.08f, 0.6f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetDelay(0.5f).SetLink(slot.gameObject);
+                }
+                else slot.DOScale(1f, 0.25f).SetLink(slot.gameObject);
+                if (glow != null)
+                {
+                    var gi = glow.GetComponent<Image>();
+                    DOTween.Kill(gi);
+                    if (isNext)
+                    {
+                        glow.gameObject.SetActive(true);
+                        gi.DOFade(cardColor.a, 0.3f).SetLink(glow.gameObject);
+                    }
+                    else gi.DOFade(0f, 0.2f).SetLink(glow.gameObject).OnComplete(() => glow.gameObject.SetActive(false));
+                }
+            }
+        }
+
+        // "This one!": a quick hop of a cut-out (intro, idle reminder, a part picked too early).
+        public void Attention(PartType part)
+        {
+            if (!slots.TryGetValue(part, out RectTransform slot)) return;
+            Transform sil = slot.Find(SilhouetteName);
+            if (sil == null) return;
+            sil.DOKill(true);
+            sil.localScale = Vector3.one;
+            sil.DOPunchScale(Vector3.one * 0.3f, 0.6f, 6, 0.5f).SetLink(sil.gameObject);
+            if (part == highlighted || highlighted == PartType.None)
+                UiFx.Instance?.Shine(slot.TransformPoint(slot.rect.center), Mathf.Max(slot.rect.width, slot.rect.height));
         }
 
         private static float Aspect(PartInfo p)
@@ -127,10 +216,16 @@ namespace tmkoc.robotrescue
         public void ClearSilhouette(PartType part)
         {
             RectTransform slot = FitPointFor(part);
-            Transform s = slot != null ? slot.Find(SilhouetteName) : null;
-            if (s == null) return;
-            s.SetParent(null, false);
-            Destroy(s.gameObject);
+            if (slot == null) return;
+            slot.DOKill();
+            slot.localScale = Vector3.one;
+            foreach (string n in new[] { SilhouetteName, GlowName })
+            {
+                Transform s = slot.Find(n);
+                if (s == null) continue;
+                s.SetParent(null, false);
+                Destroy(s.gameObject);
+            }
         }
 
         public IEnumerator PlayMechanism(PartType part)
