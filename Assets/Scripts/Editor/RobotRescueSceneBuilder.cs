@@ -203,7 +203,7 @@ namespace tmkoc.robotrescue.EditorTools
                 // Level 5: The reversing conveyor - four parts, shutter and periodic reversal.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear, PartType.Bolt }, ordered = true, belt = BeltMode.Moving, speed = 85f, spacing = 250f, shutter = true, reverses = true,
                     items = new[] { PartType.Gear, PartType.Bolt, PartType.BoltWood, PartType.Axle, PartType.GearPlastic, PartType.Bracket, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Reversal,
-                    time = 59f, lives = 3 }, // hard
+                    time = 90f, lives = 3 }, // hard: the belt keeps changing direction, so 1:30 instead of 1:00
             };
             var levels = new LevelData[specs.Length];
             for (int i = 0; i < specs.Length; i++)
@@ -756,13 +756,14 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void BuildLowerButton(Refs r)
         {
-            Image bg = Img("LowerButton", r.truckStation, S(NewUI + "button.png"), Vector2.zero, new Vector2(286, 112), raycast: true);
-            Corner(bg.rectTransform, new Vector2(1f, 0f), new Vector2(-194f, 50f));
+            // One-image machine panel (green push button + LOWER plate), big so it reads as the main control.
+            EnsureSprite("Assets/ImportedAssets/Assets_RobotRescue/Green Button.png");
+            Image bg = Img("LowerButton", r.truckStation, S("Assets/ImportedAssets/Assets_RobotRescue/Green Button.png"),
+                           Vector2.zero, new Vector2(450, 200), raycast: true);
+            Corner(bg.rectTransform, new Vector2(0.5f, 0f), new Vector2(-125f, -15f)); // user's layout: under the truck
+            bg.rectTransform.sizeDelta = new Vector2(450f, 200f); // user's size
             r.lowerButton = bg.gameObject.AddComponent<Button>();
-            Image arrow = Img("Arrow", bg.rectTransform, S(NewUI + "up-chevron 1.png"), new Vector2(-86, 4), new Vector2(48, 48));
-            arrow.rectTransform.localEulerAngles = new Vector3(0, 0, 180);
-            arrow.color = Ink;
-            Txt("Label", bg.rectTransform, "LOWER", new Vector2(28, 6), new Vector2(190, 76), 46, Ink);
+            r.lowerButton.transition = Selectable.Transition.None; // the crane animates the press itself
         }
 
         private const float IconSize = 115f;
@@ -851,6 +852,7 @@ namespace tmkoc.robotrescue.EditorTools
             {
                 (SoundManager.SfxType.Click, "Click.mp3", 1f),
                 (SoundManager.SfxType.MagnetDown, "Click.mp3", 0.4f),
+                (SoundManager.SfxType.ButtonPress, "ButtonPress.wav", 1f),
                 (SoundManager.SfxType.MetalClick, "Click.mp3", 1f),
                 (SoundManager.SfxType.Thud, "Incorrect.mp3", 0.6f),
                 (SoundManager.SfxType.Correct, "Correct.mp3", 1f),

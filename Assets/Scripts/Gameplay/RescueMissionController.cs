@@ -93,8 +93,12 @@ namespace tmkoc.robotrescue
 
             conveyor.StartBelt();
             shutter.StartCycle();
-            crane.SetInputEnabled(true);
-            levelManager.StartTimer();
+            bool firstLevel = levelManager.currentLevelIndex == 0;
+            if (!firstLevel)
+            {
+                crane.SetInputEnabled(true);
+                levelManager.StartTimer();
+            }
             GameManager.Instance.SoundManager.PlayLevelIntro(levelManager.currentLevelIndex);
 
             yield return new WaitForSeconds(0.3f);
@@ -107,7 +111,14 @@ namespace tmkoc.robotrescue
                 case IntroFocus.Reversal: conveyor.PulseChevrons(); break;
             }
 
-            if (levelManager.currentLevelIndex == 0) tutorial.StartFirstLevelDemo();
+            if (firstLevel)
+            {
+                // Level 1: the whole demo plays once with the crane locked and the clock stopped, then play begins
+                // (the demo keeps looping until the first touch).
+                yield return tutorial.FirstLevelDemo();
+                crane.SetInputEnabled(true);
+                levelManager.StartTimer();
+            }
             tutorial.StartIdleWatch();
             flowRoutine = null;
         }

@@ -153,6 +153,7 @@ Temporary clips are in `Assets/ImportedAssets/00Sounds/` (copied from AnimalClaw
 | `SfxType` | Plays when | Temp clip | Suggested file |
 |---|---|---|---|
 | `Click` | UI taps | `Click.mp3` | `sfx_ui_click.wav` |
+| `ButtonPress` | Green LOWER push button pressed (clunk + machine whir) | `ButtonPress.wav` | `sfx_button_press.wav` |
 | `MagnetDown` | Lower pressed, magnet starts down | `Click.mp3` | `sfx_magnet_whir.wav` |
 | `MetalClick` | Steel snaps up to the magnet | `Click.mp3` | `sfx_magnet_clink.wav` |
 | `Thud` | Magnet touches wood / plastic | `Incorrect.mp3` | `sfx_soft_thud.wav` |

@@ -59,7 +59,7 @@ namespace tmkoc.robotrescue
         [SerializeField] private float swayDamping = 5f;
 
         private float swayAngle, swayVelocity, lastCarriageX;
-        private bool lockedOnPart, shaking;
+        private bool shaking;
         private float targetX;
         private Vector2 markerRestPos, markerRestSize;
         private Image markerImage;
@@ -153,7 +153,6 @@ namespace tmkoc.robotrescue
             }
             UpdateSway();
             UpdateLandingMarker();
-            UpdateLowerPulse();
         }
 
         // The magnet hangs like a pendulum: it lags behind when the carriage moves and swings gently back to rest.
@@ -190,15 +189,6 @@ namespace tmkoc.robotrescue
                 .OnKill(() => shaking = false).OnComplete(() => shaking = false);
         }
 
-        // When a part is in reach the LOWER button gently breathes: "press me now".
-        private void UpdateLowerPulse()
-        {
-            Transform t = lowerButton.transform;
-            if (DOTween.IsTweening(t)) return; // press / release animation owns the scale
-            float target = lockedOnPart && inputEnabled && !IsBusy ? 1f + 0.06f * (0.5f + 0.5f * Mathf.Sin(Time.time * 6f)) : 1f;
-            t.localScale = Vector3.Lerp(t.localScale, lowerButtonScale * target, 1f - Mathf.Exp(-14f * Time.deltaTime));
-        }
-
         private void SetCarriageX(float x)
         {
             Vector2 p = carriage.anchoredPosition;
@@ -220,10 +210,6 @@ namespace tmkoc.robotrescue
         // the crane moves (never with the belt, the parts or the magnet's sway). Fixed size and colour.
         private void UpdateLandingMarker()
         {
-            // A part in reach makes the LOWER button breathe (same check as Lower), but never moves the marker.
-            BeltItem item = IsBusy || !inputEnabled ? null : conveyor.FindItemAt(magnet.position.x, WorldPickupTolerance());
-            lockedOnPart = item != null && conveyor.IsVisible(item, 40f);
-
             if (!landingMarker.gameObject.activeSelf) return;
             RectTransform parent = (RectTransform)landingMarker.parent;
             float x = ClampMarkerX(parent.InverseTransformPoint(carriage.TransformPoint(Vector3.zero)).x);
@@ -261,7 +247,9 @@ namespace tmkoc.robotrescue
             targetX = carriage.anchoredPosition.x; // the carriage stops where it is while the magnet works
             PressButton();
             SoundManager sound = GameManager.Instance.SoundManager;
+            sound.PlaySFX(SoundManager.SfxType.ButtonPress);
             sound.PlaySFX(SoundManager.SfxType.MagnetDown);
+            if (UiFx.Instance != null) UiFx.Instance.ButtonPress(GreenButtonWorld());
 
             float bottomY = LocalYOf(pickupLine);
             float distance = magnetRestY - bottomY;
@@ -388,6 +376,13 @@ namespace tmkoc.robotrescue
             t.DOKill();
             t.DOScale(lowerButtonScale * 0.9f, 0.08f).SetLink(gameObject);
             lowerButton.interactable = false;
+        }
+
+        // Centre of the round green push button inside the LOWER panel art (9% of the height above the middle).
+        public Vector3 GreenButtonWorld()
+        {
+            RectTransform rt = (RectTransform)lowerButton.transform;
+            return rt.TransformPoint(rt.rect.center + new Vector2(0f, rt.rect.height * 0.09f));
         }
 
         private void ReleaseButton()

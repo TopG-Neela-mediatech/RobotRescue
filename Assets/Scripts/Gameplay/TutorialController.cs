@@ -18,6 +18,10 @@ namespace tmkoc.robotrescue
         [SerializeField] private RectTransform hand;
         [Tooltip("Fingertip offset from what the hand presses (hand-parent units).")]
         [SerializeField] private Vector2 handOffset = new Vector2(30f, -60f);
+        [Tooltip("The LOWER button sits on the screen's bottom edge, so the hand tilts in from the right to press it " +
+                 "(fingertip on the green knob, palm stays on screen).")]
+        [SerializeField] private float buttonHandAngle = 70f;
+        [SerializeField] private Vector2 buttonHandOffset = new Vector2(6f, -6f);
         [Tooltip("Green drop marker that follows the silhouette along the belt.")]
         [SerializeField] private RectTransform ghostMarker;
         [SerializeField] private CraneController crane;
@@ -43,6 +47,8 @@ namespace tmkoc.robotrescue
         private Coroutine demoRoutine;
         private float idleTimer;
         private bool watching;
+        // Level 1: the first full demo pass plays to the end whatever the child does.
+        private bool mandatory;
 
         public bool IsShowing => demoRoutine != null;
 
@@ -95,8 +101,15 @@ namespace tmkoc.robotrescue
             return rt;
         }
 
-        // Level 1: the demo runs from the start until the child touches the crane.
-        public void StartFirstLevelDemo() => StartDemo(false, true);
+        // Level 1: one full demo pass that cannot be skipped (the caller keeps the crane locked until this returns).
+        // After it the demo keeps looping until the child touches the screen.
+        public IEnumerator FirstLevelDemo()
+        {
+            mandatory = true;
+            StartDemo(false, true);
+            while (mandatory && demoRoutine != null) yield return null;
+            mandatory = false;
+        }
 
         public void StartIdleWatch()
         {
@@ -107,6 +120,7 @@ namespace tmkoc.robotrescue
         public void StopAll()
         {
             watching = false;
+            mandatory = false;
             StopDemo();
         }
 
@@ -114,6 +128,7 @@ namespace tmkoc.robotrescue
         public void NotifyPlayerInteracted()
         {
             idleTimer = 0f;
+            if (mandatory) return;
             StopDemo();
         }
 
@@ -133,6 +148,13 @@ namespace tmkoc.robotrescue
 
         private void Update()
         {
+            // Touching anywhere on the screen (or still holding a finger down) stops the demo and restarts the idle wait.
+            if (!mandatory && (Input.GetMouseButton(0) || Input.touchCount > 0))
+            {
+                idleTimer = 0f;
+                if (demoRoutine != null) StopDemo();
+                return;
+            }
             if (!watching || demoRoutine != null) return;
             if (!crane.InputEnabled || crane.IsBusy)
             {
@@ -198,7 +220,8 @@ namespace tmkoc.robotrescue
                 yield return drag.WaitForCompletion();
 
                 // Over to LOWER, wait for an open shutter if there is one, press it.
-                Vector2 button = HandPoint(crane.LowerButtonRect.position);
+                Vector2 button = HandPoint(crane.GreenButtonWorld()) - handOffset + buttonHandOffset;
+                hand.DOLocalRotate(new Vector3(0f, 0f, buttonHandAngle), moveDuration).SetEase(Ease.InOutSine).SetId(this).SetLink(gameObject);
                 yield return hand.DOAnchorPos(button, moveDuration).SetEase(Ease.InOutSine).SetId(this).SetLink(gameObject).WaitForCompletion();
                 ShutterController shutter = crane.Shutter;
                 float waited = 0f;
@@ -225,6 +248,7 @@ namespace tmkoc.robotrescue
                 fade.Join(handGroup.DOFade(0f, fadeTime * 1.4f));
                 yield return fade.WaitForCompletion();
                 HideAll();
+                mandatory = false; // first full pass done: from now on any touch ends the demo
                 yield return new WaitForSeconds(pauseBetween);
             } while (loop);
 
@@ -293,6 +317,7 @@ namespace tmkoc.robotrescue
             {
                 hand.DOKill();
                 hand.localScale = Vector3.one;
+                hand.localEulerAngles = Vector3.zero;
                 if (handGroup != null) { handGroup.DOKill(); handGroup.alpha = 1f; }
                 hand.gameObject.SetActive(false);
             }

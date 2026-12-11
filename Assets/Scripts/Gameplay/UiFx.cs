@@ -286,6 +286,26 @@ namespace tmkoc.robotrescue
             }
         }
 
+        /// <summary>The green LOWER push button is pressed: a green ring squeezes in, then sparks and twinkles burst out
+        /// and white chevron-like sparks drop downwards ("machine going down").</summary>
+        public void ButtonPress(Vector3 world)
+        {
+            Vector2 at = Local(world);
+            Pop(ring, at, new Vector2(150f, 150f), A(Mint, 1f), 0.25f, 1.35f, 0.4f);
+            Pop(glow, at, new Vector2(200f, 200f), A(Mint, 0.7f), 0.4f, 1.15f, 0.3f);
+            for (int i = 0; i < 14; i++)
+            {
+                float ang = i * 360f / 14f + Random.Range(-8f, 8f);
+                Color c = i % 2 == 0 ? Mint : Sun;
+                Emit(twinkle, at, Dir(ang) * Random.Range(260f, 420f), Random.Range(22f, 34f), Random.Range(0.4f, 0.55f),
+                     c, A(c, 0f), drag: 4.5f, spin: Random.Range(-240f, 240f), scale0: 1.1f, scale1: 0.3f);
+            }
+            for (int i = 0; i < 6; i++)
+                Emit(star, at + new Vector2(Random.Range(-60f, 60f), -20f), new Vector2(Random.Range(-40f, 40f), -Random.Range(220f, 340f)),
+                     Random.Range(18f, 26f), Random.Range(0.45f, 0.6f), Color.white, A(Mint, 0f), gravity: 500f, drag: 1.5f,
+                     spin: Random.Range(-200f, 200f), scale1: 0.4f);
+        }
+
         /// <summary>A spare part drops into the spare tray.</summary>
         public void Spare(Vector3 world)
         {

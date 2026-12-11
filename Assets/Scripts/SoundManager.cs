@@ -16,7 +16,7 @@ namespace tmkoc.robotrescue
         [SerializeField] private AudioSource sfxSource;
         [SerializeField] private SFXData[] sfxData;
 
-        public enum SfxType { None, Click, MagnetDown, MetalClick, Thud, Correct, Wrong, Clang, Spare, Warning, Engine, Cheer, Repair }
+        public enum SfxType { None, Click, MagnetDown, MetalClick, Thud, Correct, Wrong, Clang, Spare, Warning, Engine, Cheer, Repair, ButtonPress }
 
         [System.Serializable]
         public class SFXData
