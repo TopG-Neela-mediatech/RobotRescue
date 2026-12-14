@@ -210,30 +210,30 @@ namespace tmkoc.robotrescue
             Vector2 at = Local(world);
             if (bolt != null)
             {
-                Zap(at, Random.Range(0f, 60f));
-                DOVirtual.DelayedCall(0.12f, () => Zap(at, Random.Range(0f, 60f)), false).SetLink(gameObject);
+                Zap(at, Random.Range(0f, 90f), 4, 1f);
+                DOVirtual.DelayedCall(0.1f, () => Zap(at, Random.Range(0f, 90f), 3, 0.7f), false).SetLink(gameObject);
             }
-            Pop(ring, at, new Vector2(230f, 230f), A(Sun, 1f), 0.25f, 1.15f, 0.4f);
-            Pop(glow, at, new Vector2(260f, 260f), A(Color.white, 0.85f), 0.4f, 1.15f, 0.32f);
-            for (int i = 0; i < 18; i++)
+            Pop(ring, at, new Vector2(150f, 150f), A(Sun, 0.7f), 0.3f, 1.1f, 0.35f);
+            Pop(glow, at, new Vector2(170f, 170f), A(Color.white, 0.5f), 0.4f, 1.1f, 0.28f);
+            for (int i = 0; i < 10; i++)
             {
-                float ang = i * 360f / 18f + Random.Range(-10f, 10f);
+                float ang = i * 36f + Random.Range(-10f, 10f);
                 Color c = i % 2 == 0 ? Color.white : Sun;
-                Emit(twinkle, at, Dir(ang) * Random.Range(300f, 480f), Random.Range(30f, 46f), Random.Range(0.4f, 0.6f),
-                     c, A(c, 0f), gravity: 0f, drag: 4.5f, spin: Random.Range(-240f, 240f), scale0: 1.1f, scale1: 0.3f);
+                Emit(twinkle, at, Dir(ang) * Random.Range(180f, 280f), Random.Range(18f, 26f), Random.Range(0.35f, 0.5f),
+                     c, A(c, 0f), gravity: 0f, drag: 4.5f, spin: Random.Range(-240f, 240f), scale0: 1f, scale1: 0.3f, alpha: 0.85f);
             }
         }
 
         // One flicker of bolts radiating from a point, each pointing outwards.
-        private void Zap(Vector2 at, float offset)
+        private void Zap(Vector2 at, float offset, int count, float alpha)
         {
-            Pop(glow, at, new Vector2(240f, 240f), A(Sun, 0.9f), 0.5f, 1.1f, 0.18f);
-            for (int i = 0; i < 6; i++)
+            Pop(glow, at, new Vector2(130f, 130f), A(Sun, 0.45f * alpha), 0.6f, 1.05f, 0.16f);
+            for (int i = 0; i < count; i++)
             {
-                float ang = offset + i * 60f + Random.Range(-12f, 12f);
-                Vector2 pos = at + Dir(ang) * Random.Range(95f, 120f);
-                float len = Random.Range(110f, 150f);
-                Pop(bolt, pos, new Vector2(len * 0.5f, len), Color.white, 0.7f, 1.12f, Random.Range(0.2f, 0.28f), ang + 90f);
+                float ang = offset + i * 360f / count + Random.Range(-15f, 15f);
+                Vector2 pos = at + Dir(ang) * Random.Range(62f, 78f);
+                float len = Random.Range(62f, 82f);
+                Pop(bolt, pos, new Vector2(len * 0.5f, len), new Color(1f, 1f, 1f, 0.85f * alpha), 0.75f, 1.05f, Random.Range(0.16f, 0.22f), ang + 90f);
             }
         }
 
@@ -276,21 +276,21 @@ namespace tmkoc.robotrescue
         public void Fit(Vector3 world, float size)
         {
             Vector2 at = Local(world);
-            float s = Mathf.Clamp(size, 120f, 320f);
-            Pop(ring, at, new Vector2(s * 1.3f, s * 1.3f), A(Gold, 1f), 0.3f, 1.25f, 0.45f);
-            Pop(glow, at, new Vector2(s * 1.6f, s * 1.6f), A(Sun, 0.75f), 0.3f, 1.1f, 0.35f);
-            for (int i = 0; i < 12; i++)
+            float s = Mathf.Clamp(size, 100f, 220f) * 0.75f;
+            Pop(ring, at, new Vector2(s * 1.15f, s * 1.15f), A(Gold, 0.65f), 0.4f, 1.1f, 0.35f);
+            Pop(glow, at, new Vector2(s * 1.3f, s * 1.3f), A(Sun, 0.4f), 0.4f, 1.05f, 0.3f);
+            for (int i = 0; i < 6; i++)
             {
-                float ang = 90f + Random.Range(-75f, 75f);
+                float ang = 90f + Random.Range(-70f, 70f);
                 Color c = Party[i % Party.Length];
-                Emit(star, at, Dir(ang) * Random.Range(300f, 560f), Random.Range(26f, 40f), Random.Range(0.7f, 1f),
-                     c, A(c, 0f), gravity: 900f, drag: 1.2f, spin: Random.Range(-360f, 360f), scale0: 1f, scale1: 0.6f);
+                Emit(star, at, Dir(ang) * Random.Range(160f, 280f), Random.Range(16f, 24f), Random.Range(0.5f, 0.7f),
+                     c, A(c, 0f), gravity: 700f, drag: 1.5f, spin: Random.Range(-300f, 300f), scale0: 1f, scale1: 0.5f, alpha: 0.9f);
             }
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 5; i++)
             {
                 Color c = i % 2 == 0 ? Sun : Color.white;
-                Emit(twinkle, at + Random.insideUnitCircle * s * 0.4f, Random.insideUnitCircle * 80f, Random.Range(18f, 30f),
-                     Random.Range(0.5f, 0.8f), c, A(c, 0f), drag: 2f, spin: Random.Range(-180f, 180f), scale0: 0.4f, scale1: 1.1f);
+                Emit(twinkle, at + Random.insideUnitCircle * s * 0.35f, Random.insideUnitCircle * 50f, Random.Range(14f, 20f),
+                     Random.Range(0.4f, 0.6f), c, A(c, 0f), drag: 2f, spin: Random.Range(-180f, 180f), scale0: 0.4f, scale1: 1f, alpha: 0.85f);
             }
         }
 

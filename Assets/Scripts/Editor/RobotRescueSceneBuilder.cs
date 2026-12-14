@@ -56,6 +56,7 @@ namespace tmkoc.robotrescue.EditorTools
             StoryData story = BuildStory();
 
             GameObject mainCanvas = FindRoot("MainCanvas");
+            var userLayout = CaptureUserLayout(mainCanvas.transform);
             Transform backButton = FindDeep(mainCanvas.transform, "PlayschoolBackButton");
             backButton.SetParent(null, false);
             for (int i = mainCanvas.transform.childCount - 1; i >= 0; i--) Object.DestroyImmediate(mainCanvas.transform.GetChild(i).gameObject);
@@ -76,11 +77,42 @@ namespace tmkoc.robotrescue.EditorTools
             BuildScripts(refs);
             SetupStory(story, refs);
             WireAll(refs, catalog, levels, mainCanvas);
+            RestoreUserLayout(mainCanvas.transform, userLayout);
 
             ArrangeRoots();
             EditorSceneManager.MarkSceneDirty(mainCanvas.scene);
             EditorSceneManager.SaveScene(mainCanvas.scene);
             Debug.Log("[RobotRescueSceneBuilder] Scene built.\n" + AuditAspects());
+        }
+
+        // Objects the user places by hand in the scene. A rebuild keeps their rect (anchors, pivot, position, size,
+        // scale) exactly as found, so hand-tuned layout is never reset by the builder's defaults.
+        private static readonly string[] UserPlaced = { "LowerButton", "Vehicle", "RobotLedge", "Machine", "Crane" };
+
+        private struct RectState { public Vector2 aMin, aMax, pivot, pos, size; public Vector3 scale; }
+
+        private static Dictionary<string, RectState> CaptureUserLayout(Transform root)
+        {
+            var found = new Dictionary<string, RectState>();
+            foreach (string name in UserPlaced)
+            {
+                if (!(FindDeep(root, name) is RectTransform rt)) continue;
+                found[name] = new RectState { aMin = rt.anchorMin, aMax = rt.anchorMax, pivot = rt.pivot, pos = rt.anchoredPosition,
+                                              size = rt.sizeDelta, scale = rt.localScale };
+            }
+            return found;
+        }
+
+        private static void RestoreUserLayout(Transform root, Dictionary<string, RectState> layout)
+        {
+            foreach (var kv in layout)
+            {
+                if (!(FindDeep(root, kv.Key) is RectTransform rt)) continue;
+                RectState st = kv.Value;
+                rt.anchorMin = st.aMin; rt.anchorMax = st.aMax; rt.pivot = st.pivot;
+                rt.sizeDelta = st.size; rt.anchoredPosition = st.pos; rt.localScale = st.scale;
+                Debug.Log($"[RobotRescueSceneBuilder] kept the scene's layout for {kv.Key}: pos {st.pos}, size {st.size}");
+            }
         }
 
         #region Assets
@@ -301,7 +333,7 @@ namespace tmkoc.robotrescue.EditorTools
             // shutter
             public GameObject shutterRoot; public Image door, indicator, gauge; public Image[] timeDots; public RectTransform stopLine;
             // repair
-            public GameObject spareTray; public RectTransform spareContent, flyLayer;
+            public RectTransform flyLayer;
             public RectTransform beltStation, machine, truckStation;
             public VehicleRig vehicle; public RectTransform vehicleRoot, robot, robotSpot; public RobotCharacter robotChar;
             // effects (Melt the Ice style pooled UI particles)
@@ -354,19 +386,7 @@ namespace tmkoc.robotrescue.EditorTools
 
         private static void BuildWorkshop(Refs r)
         {
-            // Spare tray: under the truck's nose, between the belt and the LOWER button. Robot shelf: above the truck.
-            RectTransform tray = Node("SpareTray", r.truckStation, Vector2.zero, new Vector2(210, 130));
-            tray.anchorMin = tray.anchorMax = Vector2.zero; // centre 236 / 80 from the station's bottom-left corner
-            tray.anchoredPosition = new Vector2(236f, 80f);
-            Img("TrayImage", tray, S(Final + "spare_tray.png"), new Vector2(0, -16), new Vector2(210, 130));
-            r.spareTray = tray.gameObject;
-            r.spareContent = Node("Content", tray, new Vector2(0, 0), new Vector2(180, 70));
-            var spareLayout = r.spareContent.gameObject.AddComponent<HorizontalLayoutGroup>();
-            spareLayout.spacing = 6;
-            spareLayout.childAlignment = TextAnchor.MiddleCenter;
-            spareLayout.childControlWidth = spareLayout.childControlHeight = false;
-            spareLayout.childForceExpandWidth = spareLayout.childForceExpandHeight = false;
-
+            // No spare tray (the user removed it): spare parts go back to their place on the belt.
             // The robot waits on a wall shelf; it is the rigged Build_A_Bot shown through a RenderTexture.
             RectTransform ledge = Node("RobotLedge", r.truckStation, new Vector2(74.4f, 190.2f), new Vector2(260, 108));
             Img("Ledge", ledge, S(Final + "robot_shelf.png"), new Vector2(0, -9), new Vector2(260, 108));
@@ -764,9 +784,9 @@ namespace tmkoc.robotrescue.EditorTools
             // One-image machine panel (green push button + LOWER plate), big so it reads as the main control.
             EnsureSprite("Assets/ImportedAssets/Assets_RobotRescue/Green Button.png");
             Image bg = Img("LowerButton", r.truckStation, S("Assets/ImportedAssets/Assets_RobotRescue/Green Button.png"),
-                           Vector2.zero, new Vector2(450, 200), raycast: true);
-            Corner(bg.rectTransform, new Vector2(0.5f, 0f), new Vector2(-125f, -15f)); // user's layout: under the truck
-            bg.rectTransform.sizeDelta = new Vector2(450f, 200f); // user's size
+                           Vector2.zero, new Vector2(350, 200), raycast: true);
+            Corner(bg.rectTransform, new Vector2(0.5f, 0f), new Vector2(-150f, 25f)); // user's layout (2026-12-14): under the truck
+            bg.rectTransform.sizeDelta = new Vector2(350f, 200f); // user's size
             r.lowerButton = bg.gameObject.AddComponent<Button>();
             r.lowerButton.transition = Selectable.Transition.None; // the crane animates the press itself
         }
@@ -942,7 +962,7 @@ namespace tmkoc.robotrescue.EditorTools
             Bind(r.shutter, ("shutterRoot", r.shutterRoot), ("door", r.door), ("indicatorLight", r.indicator), ("gaugeFill", r.gauge), ("stopLine", r.stopLine));
             BindArray(r.shutter, "timeDots", r.timeDots);
 
-            Bind(r.repair, ("vehicle", r.vehicle), ("spareTrayContent", r.spareContent), ("flyLayer", r.flyLayer), ("spareTrayRoot", r.spareTray));
+            Bind(r.repair, ("vehicle", r.vehicle), ("flyLayer", r.flyLayer));
 
             Bind(r.rescue, ("vehicle", r.vehicle), ("vehicleRoot", r.vehicleRoot), ("robot", r.robot), ("robotLedgeSpot", r.robotSpot));
 

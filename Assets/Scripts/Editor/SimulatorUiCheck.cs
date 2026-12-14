@@ -24,7 +24,6 @@ namespace tmkoc.robotrescue.EditorTools
         static readonly string[] PlayPaths =
         {
             "LevelMain/PlayArea/TruckStation/RobotLedge",
-            "LevelMain/PlayArea/TruckStation/SpareTray",
             "LevelMain/PlayArea/TruckStation/Vehicle",
             "LevelMain/PlayArea/TruckStation/LowerButton",
             "LevelMain/PlayArea/BeltStation/Machine/Crane/Rail",

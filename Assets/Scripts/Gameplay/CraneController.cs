@@ -84,6 +84,7 @@ namespace tmkoc.robotrescue
         public float CableOverlap => cableOverlap;
         public float PickupLocalY => LocalYOf(pickupLine);
         public ShutterController Shutter => shutter;
+        public Vector2 CarriageRange => carriageRange;
         // Keeps a drop marker (Markers-layer x) fully on the belt surface.
         public float ClampMarkerX(float x)
         {
@@ -342,8 +343,10 @@ namespace tmkoc.robotrescue
                     yield return repairManager.FitPart(item);
                     break;
                 case RepairManager.Outcome.Spare:
-                    conveyor.Forget(item);
-                    yield return repairManager.SendToSpare(item);
+                    // Not needed (and no spare tray): it goes straight back to its place on the belt. No life lost.
+                    repairManager.PlaySpare(item);
+                    conveyor.ReturnItem(item, 0.55f);
+                    yield return new WaitForSeconds(0.55f);
                     break;
                 case RepairManager.Outcome.TooEarly:
                     repairManager.PlayTooEarly();

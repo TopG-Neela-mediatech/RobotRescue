@@ -26,7 +26,7 @@ MainCanvas                 Canvas + CanvasScaler (1920x1080, match height) + Tab
       Machine (x1.35)      Conveyor (belt / tray, chevrons, warning lights, ItemsLayer), Shutter (door, posts,
                            indicator light + gauge), Crane (DragArea, Rail, Carriage/Cable + Magnet)
     TruckStation           anchored bottom-right: Vehicle/Body (VehicleRig: wheels, PartSlots = the repair list as grey
-                           cut-outs, the next one glows on ordered levels; robot seat), RobotLedge, SpareTray, LowerButton
+                           cut-outs, the next one glows on ordered levels; robot seat), RobotLedge, LowerButton
     FlyLayer, TutorialHand
   FxLayer                  pooled UI particles (UiFx): sparks, stars, puffs, trails, confetti
   HUD                      SafeAreaFitter: PlayschoolBackButton, TimerPill, LivesPill (NewUI icons; no hint button, the idle tutorial is the help)
@@ -73,7 +73,7 @@ Scripts
 | `firststick` | The first steel object the magnet lifts in a level | `CraneController` -> `PlayFirstStick()` |
 | `nostick1`-`nostick3` | Magnet touches wood or plastic and rises empty (random, throttled) | `CraneController` -> `PlayNoStick()` |
 | `emptypickup1`, `emptypickup2` | Magnet comes down where there is nothing (random, throttled) | `CraneController` -> `PlayEmptyPickup()` |
-| `spare1`, `spare2` | A steel part that is not needed (washer, or an already-fitted kind) goes to the spare tray (throttled) | `RepairManager.SendToSpare` -> `PlaySpare()` |
+| `spare1`, `spare2` | A steel part that is not needed (washer, or an already-fitted kind) goes back to its place on the belt (throttled) | `CraneController.ResolveLifted` -> `RepairManager.PlaySpare` -> `PlaySpare()` |
 | `fitted_axle`, `fitted_gear`, `fitted_bracket`, `fitted_bolt` | That part flies into the vehicle and its mechanism moves (wheels spin / winch turns / arm mount / arm locks) | `RepairManager.FitPart` -> `PlayFitted(part)` |
 | `notyet_axle`, `notyet_bracket`, `notyet_gear`, `notyet_bolt` | Levels 3-5: a repair part was lifted too early; it drops back on the belt and the current slot pulses. Key is the part needed *now* | `RepairManager.PlayTooEarly` -> `PlayNotYet(current)` |
 | `current_axle`, `current_bracket`, `current_gear`, `current_bolt` | Levels 3-5: naming the part needed now. Only the hint button played these; it is removed, so they are currently unused (keep the recordings for a future hint) | `HUDController` -> `PlayCurrentPrompt` |
@@ -160,7 +160,7 @@ Temporary clips are in `Assets/ImportedAssets/00Sounds/` (copied from AnimalClaw
 | `Correct` | Required part collected | `Correct.mp3` | `sfx_correct_chime.wav` |
 | `Wrong` | Part collected too early | `Incorrect.mp3` | `sfx_wrong_boop.wav` |
 | `Clang` | Shutter closes / blocks the magnet | `Incorrect.mp3` | `sfx_shutter_clang.wav` |
-| `Spare` | Spare part lands in the tray | `Click.mp3` | `sfx_tray_clink.wav` |
+| `Spare` | Spare part goes back to the belt | `Click.mp3` | `sfx_spare_boop.wav` |
 | `Warning` | Belt reversal warning starts | `Incorrect.mp3` | `sfx_warning_beep.wav` |
 | `Engine` | Robot lands on the truck, wheels turn | `Siren.mp3` | `sfx_rescue_vehicle_go.wav` |
 | `Cheer` | Robot lands on the truck (rescue celebration) | `Correct.mp3` | `sfx_kids_cheer.wav` |

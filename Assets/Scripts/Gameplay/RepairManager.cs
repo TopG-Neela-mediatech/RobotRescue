@@ -9,7 +9,7 @@ namespace tmkoc.robotrescue
 {
     // The repair list lives on the truck itself (one grey cut-out per needed part; on ordered levels the next one glows).
     // Decides what happens to a steel part the magnet lifted: fit it into the vehicle, send it back to the belt (too
-    // early), or drop it in the spare tray.
+    // early), or a spare (steel but not needed): it goes back to its place on the belt.
     public class RepairManager : MonoBehaviour
     {
         public enum Outcome { Fit, TooEarly, Spare }
@@ -17,12 +17,6 @@ namespace tmkoc.robotrescue
         [Header("Vehicle")]
         [SerializeField] private VehicleRig vehicle;
 
-        [Header("Spare tray")]
-        [Tooltip("Hidden until a magnetic part that is not needed (e.g. the washer) is dropped in.")]
-        [SerializeField] private GameObject spareTrayRoot;
-        [Tooltip("Has a HorizontalLayoutGroup so spares sit centred in the tray.")]
-        [SerializeField] private RectTransform spareTrayContent;
-        [SerializeField] private float spareScale = 0.5f;
 
         [Header("Flight")]
         [SerializeField] private RectTransform flyLayer;
@@ -32,7 +26,6 @@ namespace tmkoc.robotrescue
         // One entry per required part, in the order the level lists them.
         private class Step { public PartType part; public bool done; }
         private readonly List<Step> slots = new List<Step>();
-        private readonly List<GameObject> spares = new List<GameObject>();
         private LevelData level;
         private int fittedCount;
 
@@ -70,9 +63,6 @@ namespace tmkoc.robotrescue
             vehicle.ResetRig();
             vehicle.ShowSilhouettes(data, catalog);
             RefreshSlotStates();
-
-            // The spare tray only appears when a spare part (e.g. the washer) is actually dropped in.
-            if (spareTrayRoot != null) spareTrayRoot.SetActive(false);
         }
 
         // Ordered levels: the cut-out of the part to pick next glows on the truck, the later ones wait dimmed.
@@ -107,7 +97,7 @@ namespace tmkoc.robotrescue
 
             // Throw the part onto its grey cut-out on the truck; it lands exactly over it and replaces it.
             RectTransform fitPoint = vehicle.FitPointFor(item.Type);
-            UiFx.Instance?.Follow(item.Rect, flyDuration, UiFx.Sun, new Color(1f, 0.6f, 0.2f, 0f));
+            UiFx.Instance?.Follow(item.Rect, flyDuration, new Color(1f, 0.95f, 0.55f, 0.7f), new Color(1f, 0.6f, 0.2f, 0f), 26f, 0.04f); // light trail
             yield return FlyTo(item.Rect, fitPoint, fitPoint.rect.size, 1f);
 
             item.Rect.SetParent(fitPoint, true);
@@ -131,32 +121,14 @@ namespace tmkoc.robotrescue
             }
         }
 
-        // A spare steel part: magnetic, but not needed. It goes to the spare tray.
-        public IEnumerator SendToSpare(BeltItem item)
+        // A spare steel part: magnetic, but not needed. No tray in the scene: a soft "not this one" and the crane puts
+        // it back in its place on the belt.
+        public void PlaySpare(BeltItem item)
         {
             SoundManager sound = GameManager.Instance.SoundManager;
             sound.PlaySFX(SoundManager.SfxType.Spare);
             sound.PlaySpare();
-            if (spareTrayRoot != null && !spareTrayRoot.activeSelf)
-            {
-                spareTrayRoot.SetActive(true);
-                Transform tray = spareTrayRoot.transform;
-                tray.DOKill(true);
-                tray.localScale = Vector3.zero;
-                tray.DOScale(1f, 0.3f).SetEase(Ease.OutBack).SetLink(spareTrayRoot);
-            }
-            int index = spares.Count;
-            Vector2 slotSize = item.Rect.rect.size * spareScale;
-            RectTransform target = new GameObject("SpareSlot_" + index, typeof(RectTransform)).GetComponent<RectTransform>();
-            target.SetParent(spareTrayContent, false);
-            target.sizeDelta = slotSize;
-            spares.Add(target.gameObject);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(spareTrayContent);
-            UiFx.Instance?.Follow(item.Rect, flyDuration, UiFx.Sky, new Color(0.45f, 0.85f, 1f, 0f), 34f);
-            yield return FlyTo(item.Rect, target, slotSize, 1f);
-            item.Rect.SetParent(target, true);
-            UiFx.Instance?.Spare(target.position);
-            item.Rect.DOPunchScale(Vector3.one * 0.2f, 0.3f, 6, 0.6f).SetLink(item.gameObject);
+            UiFx.Instance?.Spare(item.Rect.position);
         }
 
         // Too early in Levels 3-5: the current target pulses and the guide repeats its name.
@@ -200,8 +172,6 @@ namespace tmkoc.robotrescue
         private void ClearAll()
         {
             slots.Clear();
-            foreach (GameObject g in spares) if (g != null) Destroy(g);
-            spares.Clear();
         }
     }
 }

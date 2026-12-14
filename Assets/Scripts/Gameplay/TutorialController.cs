@@ -39,6 +39,10 @@ namespace tmkoc.robotrescue
         [SerializeField] private float pressDuration = 0.15f;
         [SerializeField] private float holdAtPart = 0.35f;
         [SerializeField] private float pauseBetween = 0.6f;
+        [Tooltip("How far past the part the silhouette slides before coming back (shows it moves both ways).")]
+        [SerializeField] private float slideOvershoot = 160f;
+        [Tooltip("Taps on LOWER per demo.")]
+        [SerializeField] private int tapCount = 2;
         [Tooltip("Longest the hand waits on LOWER for a closed shutter to open.")]
         [SerializeField] private float maxShutterWait = 5f;
 
@@ -48,7 +52,7 @@ namespace tmkoc.robotrescue
         private float idleTimer;
         private bool watching;
         // Level 1: the first full demo pass plays to the end whatever the child does.
-        private bool mandatory;
+        private bool mandatory, touchedDuringMandatory;
 
         public bool IsShowing => demoRoutine != null;
 
@@ -101,14 +105,14 @@ namespace tmkoc.robotrescue
             return rt;
         }
 
-        // Level 1: one full demo pass that cannot be skipped (the caller keeps the crane locked until this returns).
-        // After it the demo keeps looping until the child touches the screen.
-        public IEnumerator FirstLevelDemo()
+        // Level 1: the first full demo pass always plays to the end, even while the child is already playing (the crane
+        // and LOWER stay usable the whole time). After it: if the child touched the screen during the pass the demo ends,
+        // otherwise it keeps looping until the first touch.
+        public void StartFirstLevelDemo()
         {
             mandatory = true;
+            touchedDuringMandatory = false;
             StartDemo(false, true);
-            while (mandatory && demoRoutine != null) yield return null;
-            mandatory = false;
         }
 
         public void StartIdleWatch()
@@ -128,7 +132,7 @@ namespace tmkoc.robotrescue
         public void NotifyPlayerInteracted()
         {
             idleTimer = 0f;
-            if (mandatory) return;
+            if (mandatory) { touchedDuringMandatory = true; return; }
             StopDemo();
         }
 
@@ -149,10 +153,12 @@ namespace tmkoc.robotrescue
         private void Update()
         {
             // Touching anywhere on the screen (or still holding a finger down) stops the demo and restarts the idle wait.
-            if (!mandatory && (Input.GetMouseButton(0) || Input.touchCount > 0))
+            // The demo never blocks input: the touch still reaches the crane / LOWER underneath.
+            if (Input.GetMouseButton(0) || Input.touchCount > 0)
             {
                 idleTimer = 0f;
-                if (demoRoutine != null) StopDemo();
+                if (mandatory) touchedDuringMandatory = true;
+                else if (demoRoutine != null) StopDemo();
                 return;
             }
             if (!watching || demoRoutine != null) return;
@@ -193,7 +199,8 @@ namespace tmkoc.robotrescue
                 RectTransform carriage = crane.Carriage;
                 RectTransform craneRoot = (RectTransform)carriage.parent;
                 // Aim where the part will be when the silhouette magnet reaches it (ahead of it on a moving belt).
-                float untilTouch = fadeTime + pressDuration + dragDuration + moveDuration + pressDuration + crane.LowerDuration;
+                float untilTouch = fadeTime + pressDuration + dragDuration * 1.6f + pressDuration + moveDuration
+                                   + tapCount * pressDuration * 2f + crane.LowerDuration;
                 float aimWorldX = crane.ClampWorldX(conveyor.PredictWorldX(target, untilTouch));
                 float aimLocalX = craneRoot.InverseTransformPoint(new Vector3(aimWorldX, 0f, 0f)).x;
 
@@ -214,7 +221,13 @@ namespace tmkoc.robotrescue
                 drag.Append(ghostGroup.DOFade(1f, fadeTime));
                 drag.Join(handGroup.DOFade(1f, fadeTime));
                 drag.Append(hand.DOScale(0.88f, pressDuration).SetEase(Ease.OutQuad));
-                drag.Append(ghost.DOAnchorPosX(aimLocalX, dragDuration).SetEase(Ease.InOutSine)
+                // Slide past the part to show the magnet glides both ways along the rail, then back over the part.
+                Vector2 range = crane.CarriageRange;
+                float side = aimLocalX >= carriage.anchoredPosition.x ? 1f : -1f;
+                float overshoot = Mathf.Clamp(aimLocalX + side * slideOvershoot, range.x, range.y);
+                drag.Append(ghost.DOAnchorPosX(overshoot, dragDuration).SetEase(Ease.InOutSine)
+                    .OnUpdate(() => { HandOn(ghost); FollowGhostMarker(); }));
+                drag.Append(ghost.DOAnchorPosX(aimLocalX, dragDuration * 0.6f).SetEase(Ease.InOutSine)
                     .OnUpdate(() => { HandOn(ghost); FollowGhostMarker(); }));
                 drag.Append(hand.DOScale(1f, pressDuration));
                 yield return drag.WaitForCompletion();
@@ -222,7 +235,7 @@ namespace tmkoc.robotrescue
                 // Over to LOWER, wait for an open shutter if there is one, press it.
                 Vector2 button = HandPoint(crane.GreenButtonWorld()) - handOffset + buttonHandOffset;
                 hand.DOLocalRotate(new Vector3(0f, 0f, buttonHandAngle), moveDuration).SetEase(Ease.InOutSine).SetId(this).SetLink(gameObject);
-                yield return hand.DOAnchorPos(button, moveDuration).SetEase(Ease.InOutSine).SetId(this).SetLink(gameObject).WaitForCompletion();
+                yield return hand.DOLocalMove(button, moveDuration).SetEase(Ease.InOutSine).SetId(this).SetLink(gameObject).WaitForCompletion();
                 ShutterController shutter = crane.Shutter;
                 float waited = 0f;
                 while (shutter != null && shutter.IsActive && !shutter.IsOpen && waited < maxShutterWait)
@@ -230,8 +243,13 @@ namespace tmkoc.robotrescue
                     waited += Time.deltaTime;
                     yield return null;
                 }
-                yield return hand.DOScale(0.85f, pressDuration).SetEase(Ease.OutQuad).SetLink(gameObject).WaitForCompletion();
-                hand.DOScale(1f, pressDuration).SetLink(gameObject);
+                // Tap, tap on the green knob (a ripple each time), like a finger pressing the button.
+                for (int tap = 0; tap < tapCount; tap++)
+                {
+                    yield return hand.DOScale(0.82f, pressDuration).SetEase(Ease.OutQuad).SetId(this).SetLink(gameObject).WaitForCompletion();
+                    UiFx.Instance?.TapRipple(RectTransformUtility.WorldToScreenPoint(null, crane.GreenButtonWorld()));
+                    yield return hand.DOScale(1f, pressDuration).SetEase(Ease.OutQuad).SetId(this).SetLink(gameObject).WaitForCompletion();
+                }
 
                 // The silhouette magnet drops onto the part, sparkles, and lifts again.
                 float rest = crane.MagnetRestY, bottom = crane.PickupLocalY;
@@ -248,7 +266,12 @@ namespace tmkoc.robotrescue
                 fade.Join(handGroup.DOFade(0f, fadeTime * 1.4f));
                 yield return fade.WaitForCompletion();
                 HideAll();
-                mandatory = false; // first full pass done: from now on any touch ends the demo
+                if (mandatory)
+                {
+                    // First full pass done: from now on any touch ends the demo. A child who already played is done.
+                    mandatory = false;
+                    if (touchedDuringMandatory) break;
+                }
                 yield return new WaitForSeconds(pauseBetween);
             } while (loop);
 
@@ -267,7 +290,8 @@ namespace tmkoc.robotrescue
             ghostCable.sizeDelta = new Vector2(ghostCable.sizeDelta.x, Mathf.Max(0f, crane.CableTopY - magnetTop + crane.CableOverlap));
         }
 
-        private void HandOn(RectTransform target) => hand.anchoredPosition = HandPoint(target.position);
+        // Local position (not anchoredPosition) so the hand lands on target whatever the PlayArea's anchors/pivot are.
+        private void HandOn(RectTransform target) => hand.localPosition = HandPoint(target.position);
 
         private Vector2 HandPoint(Vector3 world) => (Vector2)((RectTransform)hand.parent).InverseTransformPoint(world) + handOffset;
 

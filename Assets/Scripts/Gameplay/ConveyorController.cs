@@ -68,9 +68,10 @@ namespace tmkoc.robotrescue
             ResetBelt();
             level = data;
             bool moving = data.BeltMode == BeltMode.Moving;
-            beltVisual.SetActive(moving);
-            trayVisual.SetActive(!moving);
-            foreach (RectTransform c in chevrons) c.gameObject.SetActive(moving);
+            // The conveyor belt is shown on every level (Level 1's belt just stands still); no tray.
+            beltVisual.SetActive(true);
+            if (trayVisual != null) trayVisual.SetActive(false);
+            foreach (RectTransform c in chevrons) c.gameObject.SetActive(true);
             foreach (Image l in warningLights) l.gameObject.SetActive(moving);
 
             float visibleWidth = itemsLayer.rect.width;
