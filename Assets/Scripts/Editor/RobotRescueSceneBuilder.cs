@@ -509,14 +509,37 @@ namespace tmkoc.robotrescue.EditorTools
             var raw = go.GetComponent<RawImage>();
             raw.texture = rt;
             raw.raycastTarget = false;
+            rigRoot.gameObject.SetActive(false); // GameManager switches it on at runtime (see FixRobotForBundleBuild)
             return rect;
         }
 
-        // Train the Robo ships a red set (Body, Head, ...) and a yellow set (Body_1, Head_1, ...): show only the yellow one.
+        // Train the Robo ships a red set (Body, Head, ...) and a yellow set (Body_1, Head_1, ...): keep only the yellow one.
+        // The red parts are deleted (prefab unpacked), not just hidden, so there are half as many skinned sprites.
         private static void ShowYellowRobot(GameObject bot)
         {
+            if (PrefabUtility.IsPartOfPrefabInstance(bot))
+                PrefabUtility.UnpackPrefabInstance(bot, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var red = new System.Collections.Generic.List<GameObject>();
             foreach (Transform part in bot.transform)
-                if (part.GetComponent<SpriteRenderer>() != null) part.gameObject.SetActive(part.name.EndsWith("_1"));
+                if (part.GetComponent<SpriteRenderer>() != null)
+                {
+                    if (part.name.EndsWith("_1")) part.gameObject.SetActive(true);
+                    else red.Add(part.gameObject);
+                }
+            foreach (GameObject g in red) Object.DestroyImmediate(g);
+        }
+
+        // The rig is saved switched off (GameManager switches it on at runtime): 2D skinning running in the editor
+        // during an asset bundle build throws IndexOutOfRangeException in SkinDeformBatchedJob.
+        [MenuItem("Tools/Robot Rescue/Fix Robot For Bundle Build")]
+        public static void FixRobotForBundleBuild()
+        {
+            Transform rig = FindRoot("Others").transform.Find("RobotRig");
+            RobotCharacter ch = rig.GetComponentInChildren<RobotCharacter>(true);
+            ShowYellowRobot(ch.gameObject);
+            rig.gameObject.SetActive(false);
+            EditorSceneManager.MarkSceneDirty(rig.gameObject.scene);
+            EditorSceneManager.SaveScene(rig.gameObject.scene);
         }
 
         [MenuItem("Tools/Robot Rescue/Swap Robot Only")]

@@ -24,6 +24,10 @@ namespace tmkoc.robotrescue
             if (instance == null)
             {
                 instance = this;
+                // The robot rig is saved switched off so its 2D skinning never runs in the editor. Running there, it
+                // made asset bundle builds throw IndexOutOfRangeException (SkinDeformBatchedJob) while the build
+                // unloaded the robot's sprites. It is switched on here, when the game starts.
+                if (robot != null && robot.transform.parent != null) robot.transform.parent.gameObject.SetActive(true);
             }
             else
             {
