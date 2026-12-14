@@ -107,7 +107,6 @@ namespace tmkoc.robotrescue
             UiFx.Instance?.Fit(fitPoint.TransformPoint(fitPoint.rect.center), Mathf.Max(fitPoint.rect.width, fitPoint.rect.height));
             item.Rect.DOPunchScale(Vector3.one * 0.25f, 0.35f, 6, 0.6f).SetLink(item.gameObject);
             GameManager.Instance.Robot?.PlayDance(1.4f);
-            sound.PlaySFX(SoundManager.SfxType.Repair);
             float voice = sound.PlayFitted(item.Type);
             yield return vehicle.PlayMechanism(item.Type);
 
@@ -126,7 +125,7 @@ namespace tmkoc.robotrescue
         public void PlaySpare(BeltItem item)
         {
             SoundManager sound = GameManager.Instance.SoundManager;
-            sound.PlaySFX(SoundManager.SfxType.Spare);
+            sound.PlaySFX(SoundManager.SfxType.Wrong); // metal, but not a part we need
             sound.PlaySpare();
             UiFx.Instance?.Spare(item.Rect.position);
         }

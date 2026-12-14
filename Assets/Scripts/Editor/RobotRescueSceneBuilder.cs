@@ -291,15 +291,48 @@ namespace tmkoc.robotrescue.EditorTools
             for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).enumValueIndex = (int)values[i];
         }
 
+        // Story slides = the slide voice lines (AudioXL slide1-slide3), word for word.
+        [MenuItem("Tools/Robot Rescue/Update Story Only")]
+        public static void UpdateStoryOnly()
+        {
+            StoryData story = BuildStory();
+            StoryData outro = BuildOutro();
+            AssetDatabase.SaveAssets();
+            GameObject root = FindRoot("StoryCanvas_Root");
+            if (root == null) return;
+            Bind(root.GetComponent<StoryController>(), ("storyData", story), ("outroData", outro));
+            EditorSceneManager.MarkSceneDirty(root.scene);
+            EditorSceneManager.SaveScene(root.scene);
+        }
+
+        // Ending story after the last rescue: one slide, caption = the "finaloutro" voice line.
+        private static StoryData BuildOutro()
+        {
+            var outro = CreateOrReplace<StoryData>(DataFolder + "/RobotRescueOutro.asset");
+            outro.slides = new[]
+            {
+                new StorySlide
+                {
+                    backgroundSprite = S(Final + "background.png"),
+                    foregroundSprite = S(Final + "truck_body.png"), // the blue truck the child just fixed
+                    captionText = "Amazing! You fixed the truck and saved the robot!",
+                    displayDuration = 4f,
+                    transitionIn = SlideTransitionType.FadeIn,
+                    transitionOut = SlideTransitionType.FadeOut
+                }
+            };
+            outro.isSkippable = true;
+            EditorUtility.SetDirty(outro);
+            return outro;
+        }
+
         private static StoryData BuildStory()
         {
             var story = CreateOrReplace<StoryData>(DataFolder + "/RobotRescueStory.asset");
             var slides = new (string fg, string caption)[]
             {
-                (Reused + "StrandedRobot.png", "Beep beep! A little robot is stuck on a rocky ledge. It calls Iyer for help!"),
-                (Reused + "Iyer.png", "Iyer tries to start the rescue vehicle, but it needs to be repaired."),
-                (Final + "gear_metal.png", "The workshop has spare parts mixed up with wooden and plastic things."),
-                (Final + "magnet.png", "Iyer rolls out the magnet crane. Let's collect the parts shown on the repair panel!"),
+                (Reused + "Iyer.png", "Iyer's rescue truck is broken. It needs new metal parts!"),
+                (Final + "magnet.png", "Let's use a magnet to find the metal parts and fix the truck!"),
             };
             story.slides = new StorySlide[slides.Length];
             for (int i = 0; i < slides.Length; i++)
@@ -329,7 +362,7 @@ namespace tmkoc.robotrescue.EditorTools
             public Button lowerButton; public CraneDragHandle dragHandle;
             // conveyor
             public RectTransform itemsLayer; public BeltItem itemTemplate; public GameObject beltVisual, trayVisual;
-            public RectTransform[] chevrons, rollers; public Image[] warningLights;
+            public RectTransform[] chevrons, rollers, slats; public Image[] warningLights;
             // shutter
             public GameObject shutterRoot; public Image door, indicator, gauge; public Image[] timeDots; public RectTransform stopLine;
             // repair
@@ -627,6 +660,36 @@ namespace tmkoc.robotrescue.EditorTools
             BindArray(r.vehicle, "wheels", wheelBack.rectTransform, wheelFront.rectTransform);
         }
 
+        // The belt surface without its painted slats, masking 11 separate slats that ConveyorController slides along.
+        private static RectTransform[] BuildBeltSlats(Image surface)
+        {
+            EnsureSprite(Gen + "conveyor_surface_base.png");
+            EnsureSprite(Gen + "conveyor_slat.png");
+            surface.sprite = S(Gen + "conveyor_surface_base.png");
+            Mask mask = surface.GetComponent<Mask>();
+            if (mask == null) mask = surface.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = true;
+            for (int i = surface.transform.childCount - 1; i >= 0; i--)
+                if (surface.transform.GetChild(i).name == "Slat") Object.DestroyImmediate(surface.transform.GetChild(i).gameObject);
+            var slats = new RectTransform[11];
+            for (int i = 0; i < slats.Length; i++)
+                slats[i] = Img("Slat", surface.rectTransform, S(Gen + "conveyor_slat.png"), new Vector2((i - 5) * 106f, 14f), new Vector2(54, 63)).rectTransform;
+            return slats;
+        }
+
+        // Adds the moving slats to the scene as it is now, without a rebuild (keeps every hand-made layout change).
+        [MenuItem("Tools/Robot Rescue/Add Moving Belt Slats")]
+        public static void AddMovingBeltSlats()
+        {
+            GameObject mainCanvas = FindRoot("MainCanvas");
+            var surface = FindDeep(mainCanvas.transform, "Surface").GetComponent<Image>();
+            RectTransform[] slats = BuildBeltSlats(surface);
+            var conveyor = Object.FindFirstObjectByType<ConveyorController>(FindObjectsInactive.Include);
+            BindArray(conveyor, "slats", slats);
+            EditorSceneManager.MarkSceneDirty(mainCanvas.scene);
+            EditorSceneManager.SaveScene(mainCanvas.scene);
+        }
+
         private static void BuildConveyor(Refs r)
         {
             // Layered conveyor from Assets_RobotRescue/Conveyor Belt (back rim, belt surface, front body with legs, two
@@ -637,7 +700,8 @@ namespace tmkoc.robotrescue.EditorTools
             r.beltVisual = belt.gameObject;
             Vector2 P(float x, float y) => new Vector2((x - 960f) * bk, (stackHalf - y) * bk);
             Img("BackRim", belt, S(Final + "conveyor_back.png"), P(960, 28), new Vector2(1707, 56) * bk);
-            Img("Surface", belt, S(Final + "conveyor_surface.png"), P(960, 107.5f), new Vector2(1876, 183) * bk);
+            Image surface = Img("Surface", belt, S(Final + "conveyor_surface.png"), P(960, 107.5f), new Vector2(1876, 183) * bk);
+            r.slats = BuildBeltSlats(surface);
             Img("Body", belt, S(Final + "conveyor_front.png"), P(960, 327.5f), new Vector2(1920, 363) * bk);
             // Rollers sit on the centres of the body's rounded ends (stack 112 / 1808, y 258). Spoked so the spin shows.
             EnsureSprite(Gen + "conveyor_roller_spin.png");
@@ -784,9 +848,9 @@ namespace tmkoc.robotrescue.EditorTools
             // One-image machine panel (green push button + LOWER plate), big so it reads as the main control.
             EnsureSprite("Assets/ImportedAssets/Assets_RobotRescue/Green Button.png");
             Image bg = Img("LowerButton", r.truckStation, S("Assets/ImportedAssets/Assets_RobotRescue/Green Button.png"),
-                           Vector2.zero, new Vector2(350, 200), raycast: true);
-            Corner(bg.rectTransform, new Vector2(0.5f, 0f), new Vector2(-150f, 25f)); // user's layout (2026-12-14): under the truck
-            bg.rectTransform.sizeDelta = new Vector2(350f, 200f); // user's size
+                           Vector2.zero, new Vector2(450, 250), raycast: true);
+            Corner(bg.rectTransform, new Vector2(0.5f, 0f), new Vector2(-150f, -25f)); // user's layout (2026-12-14): under the truck
+            bg.rectTransform.sizeDelta = new Vector2(450f, 250f); // user's size
             r.lowerButton = bg.gameObject.AddComponent<Button>();
             r.lowerButton.transition = Selectable.Transition.None; // the crane animates the press itself
         }
@@ -875,19 +939,11 @@ namespace tmkoc.robotrescue.EditorTools
 
             var sfxList = new (SoundManager.SfxType type, string clip, float volume)[]
             {
-                (SoundManager.SfxType.Click, "Click.mp3", 1f),
-                (SoundManager.SfxType.MagnetDown, "Click.mp3", 0.4f),
                 (SoundManager.SfxType.ButtonPress, "ButtonPress.wav", 1f),
                 (SoundManager.SfxType.MetalClick, "Click.mp3", 1f),
-                (SoundManager.SfxType.Thud, "Incorrect.mp3", 0.6f),
+                (SoundManager.SfxType.EmptyHit, "EmptyHit.wav", 0.8f),
                 (SoundManager.SfxType.Correct, "Correct.mp3", 1f),
                 (SoundManager.SfxType.Wrong, "Incorrect.mp3", 0.8f),
-                (SoundManager.SfxType.Clang, "Incorrect.mp3", 0.7f),
-                (SoundManager.SfxType.Spare, "Click.mp3", 0.8f),
-                (SoundManager.SfxType.Warning, "Incorrect.mp3", 0.6f),
-                (SoundManager.SfxType.Engine, "Siren.mp3", 0.5f),
-                (SoundManager.SfxType.Cheer, "Correct.mp3", 1f),
-                (SoundManager.SfxType.Repair, "Correct.mp3", 0.6f),
             };
             var so = new SerializedObject(r.soundManager);
             var arr = so.FindProperty("sfxData");
@@ -907,7 +963,7 @@ namespace tmkoc.robotrescue.EditorTools
             GameObject root = FindRoot("StoryCanvas_Root");
             if (root == null) return;
             r.story = root.GetComponent<StoryController>();
-            Bind(r.story, ("storyData", story));
+            Bind(r.story, ("storyData", story), ("outroData", BuildOutro()));
             root.GetComponent<Canvas>().sortingOrder = 10;
             foreach (TextMeshProUGUI t in root.GetComponentsInChildren<TextMeshProUGUI>(true)) t.font = font;
 
@@ -953,6 +1009,7 @@ namespace tmkoc.robotrescue.EditorTools
             SetVector2(r.conveyor, "trayRange", new Vector2(ReachMin, ReachMax));
             Bind(r.dragHandle, ("crane", r.crane));
 
+            BindArray(r.conveyor, "slats", r.slats);
             Bind(r.conveyor, ("itemsLayer", r.itemsLayer), ("itemTemplate", r.itemTemplate), ("beltVisual", r.beltVisual), ("trayVisual", r.trayVisual));
             BindArray(r.conveyor, "chevrons", r.chevrons);
             BindArray(r.conveyor, "warningLights", r.warningLights);

@@ -24,6 +24,14 @@ namespace tmkoc.robotrescue
         [SerializeField] private RectTransform[] chevrons;
         [SerializeField] private Image[] warningLights;
         [SerializeField] private RectTransform[] rollers;
+        [Tooltip("Slats on the belt surface. They slide with the parts (same distance each frame), in step with the rollers.")]
+        [SerializeField] private RectTransform[] slats;
+        [SerializeField] private float slatSpacing = 106f;
+        [Tooltip("Half the belt surface width: slats lean outwards towards the ends, like the perspective of the art.")]
+        [SerializeField] private float slatHalfSpan = 508f;
+        [SerializeField] private float slatLean = 24f;
+        [SerializeField] private float slatY = 14f;
+        private float slatOffset;
 
         [Header("Colours")]
         [SerializeField] private Color lightIdle = new Color(0.45f, 0.45f, 0.45f, 1f);
@@ -67,6 +75,7 @@ namespace tmkoc.robotrescue
         {
             ResetBelt();
             level = data;
+            MoveSlats(0f);
             bool moving = data.BeltMode == BeltMode.Moving;
             // The conveyor belt is shown on every level (Level 1's belt just stands still); no tray.
             beltVisual.SetActive(true);
@@ -154,6 +163,21 @@ namespace tmkoc.robotrescue
                 foreach (BeltItem key in slotKeys) slots[key] = Wrap(slots[key] + dx);
             }
             foreach (RectTransform r in rollers) r.Rotate(0f, 0f, -dx * 1.2f);
+            MoveSlats(dx);
+        }
+
+        // Slide the slats by the same distance as the parts and wrap them round, so the belt surface visibly runs.
+        private void MoveSlats(float dx)
+        {
+            if (slats == null || slats.Length == 0) return;
+            float loop = slats.Length * slatSpacing;
+            slatOffset = Mathf.Repeat(slatOffset + dx, loop);
+            for (int i = 0; i < slats.Length; i++)
+            {
+                float x = Mathf.Repeat(i * slatSpacing + slatOffset + loop * 0.5f, loop) - loop * 0.5f;
+                slats[i].anchoredPosition = new Vector2(x, slatY);
+                slats[i].localRotation = Quaternion.Euler(0f, 0f, slatLean * Mathf.Clamp(x / slatHalfSpan, -1.2f, 1.2f));
+            }
         }
 
         // Metal is shiny: now and then a visible steel part glints.
@@ -189,7 +213,6 @@ namespace tmkoc.robotrescue
             {
                 yield return new WaitForSeconds(Mathf.Max(0.5f, level.RunDuration - level.WarningDuration));
                 StartWarning();
-                GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.Warning);
                 GameManager.Instance.SoundManager.PlayReverseWarning();
                 yield return new WaitForSeconds(level.WarningDuration);
                 SetSpeed(0f);

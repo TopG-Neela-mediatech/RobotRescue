@@ -65,7 +65,6 @@ namespace tmkoc.robotrescue
         private Image markerImage;
         private float pickupTolerance = 80f;
         private bool inputEnabled;
-        private bool firstStickPlayed;
         private int consecutiveMisses;
         private Coroutine lowerRoutine;
         private Vector3 lowerButtonScale;
@@ -114,7 +113,6 @@ namespace tmkoc.robotrescue
             lastCarriageX = startX;
             ApplySway();
             consecutiveMisses = 0;
-            firstStickPlayed = false;
             SetInputEnabled(false);
         }
 
@@ -249,7 +247,6 @@ namespace tmkoc.robotrescue
             PressButton();
             SoundManager sound = GameManager.Instance.SoundManager;
             sound.PlaySFX(SoundManager.SfxType.ButtonPress);
-            sound.PlaySFX(SoundManager.SfxType.MagnetDown);
             if (UiFx.Instance != null) UiFx.Instance.ButtonPress(GreenButtonWorld());
 
             float bottomY = LocalYOf(pickupLine);
@@ -264,7 +261,6 @@ namespace tmkoc.robotrescue
                 yield return MagnetTo(shutterY, lowerDuration * part, Ease.Linear);
                 if (!shutter.IsOpen)
                 {
-                    sound.PlaySFX(SoundManager.SfxType.Clang);
                     UiFx.Instance?.Clang(MagnetTip());
                     shutter.PlayBlocked();
                     ShakeMagnet(0.3f, new Vector2(10f, 4f), 20);
@@ -288,12 +284,12 @@ namespace tmkoc.robotrescue
             {
                 consecutiveMisses++;
                 UiFx.Instance?.EmptyTouch(MagnetTip());
-                sound.PlayEmptyPickup();
+                sound.PlaySFX(SoundManager.SfxType.EmptyHit); // nothing there: a soft bonk, no voice
             }
             else if (!item.IsMagnetic)
             {
                 consecutiveMisses = 0;
-                sound.PlaySFX(SoundManager.SfxType.Thud);
+                // Wood / plastic: no sound effect, just a short "that's not metal" line.
                 UiFx.Instance?.NoStick(item.Rect.TransformPoint(item.Rect.rect.center));
                 item.Wobble();
                 sound.PlayNoStick();
@@ -308,13 +304,8 @@ namespace tmkoc.robotrescue
                 item.Rect.SetParent(holdPoint, true);
                 // Steel sticks: the object jumps up to the magnet with a metallic click.
                 item.Rect.DOAnchorPos(new Vector2(0f, -item.Rect.rect.height + 12f), attachDuration).SetEase(Ease.OutBack).SetLink(item.gameObject);
-                sound.PlaySFX(SoundManager.SfxType.MetalClick);
+                sound.PlaySFX(SoundManager.SfxType.MetalClick); // the magnet grabs metal
                 UiFx.Instance?.MagnetGrab(MagnetTip());
-                if (!firstStickPlayed)
-                {
-                    firstStickPlayed = true;
-                    sound.PlayFirstStick();
-                }
                 yield return new WaitForSeconds(attachDuration);
             }
 

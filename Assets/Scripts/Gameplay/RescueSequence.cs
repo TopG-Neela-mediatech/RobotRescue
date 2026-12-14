@@ -49,8 +49,7 @@ namespace tmkoc.robotrescue
         {
             SoundManager sound = GameManager.Instance.SoundManager;
             UiFx fx = UiFx.Instance;
-            float rescueVoice = sound.PlayRescue();
-            float voiceEnds = Time.time + Mathf.Max(0f, rescueVoice);
+            // One line only, once the robot has landed (the "it fits" line before it is allowed to finish).
 
             // The robot crouches, hops off its shelf with a sparkle trail and lands on the truck's roof.
             yield return new WaitForSeconds(0.2f);
@@ -62,19 +61,17 @@ namespace tmkoc.robotrescue
             fx?.Landing(vehicle.RobotSeat.position, 200f);
             vehicle.PlayLanding();
             robot.DOPunchScale(new Vector3(0.12f, -0.12f, 0f), 0.35f, 6, 0.5f).SetLink(gameObject);
-            sound.PlaySFX(SoundManager.SfxType.Engine);
             yield return vehicle.SpinWheels(1, 0.7f);
 
-            sound.PlaySFX(SoundManager.SfxType.Cheer);
             GameManager.Instance.Robot?.PlayDance();
             fx?.Celebrate(robot.position);
             fx?.Confetti(finalMission ? 1f : 0.6f);
             robot.DOJumpAnchorPos(Vector2.zero, 40f, 2, 0.8f).SetLink(gameObject);
             if (finalMission) StartCoroutine(SecondVolley());
 
-            while (Time.time < voiceEnds || sound.IsVoicePlaying) yield return null;
-            // Final mission: the closing line of the whole game instead of a level outro.
-            float outro = finalMission ? sound.PlayFinalOutro() : sound.PlayLevelOutro();
+            while (sound.IsVoicePlaying) yield return null;
+            // Final mission: no line here, the ending story slide speaks next (no two lines back to back).
+            float outro = finalMission ? -1f : sound.PlayLevelOutro();
             yield return new WaitForSeconds(Mathf.Max(1.2f, outro));
         }
 

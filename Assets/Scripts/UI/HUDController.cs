@@ -21,7 +21,7 @@ namespace tmkoc.robotrescue
         {
             if (!missionController.LevelActive) return;
             LevelManager levelManager = GameManager.Instance.LevelManager;
-            GameManager.Instance.SoundManager.PlayCurrentPrompt(levelManager.currentLevelIndex, repairManager.RequireOrder, repairManager.CurrentTarget);
+            GameManager.Instance.SoundManager.PlayLevelIntro(levelManager.currentLevelIndex);
             repairManager.PulseCurrentSlot();
             tutorial.ShowHint();
         }

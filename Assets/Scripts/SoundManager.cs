@@ -16,7 +16,10 @@ namespace tmkoc.robotrescue
         [SerializeField] private AudioSource sfxSource;
         [SerializeField] private SFXData[] sfxData;
 
-        public enum SfxType { None, Click, MagnetDown, MetalClick, Thud, Correct, Wrong, Clang, Spare, Warning, Engine, Cheer, Repair, ButtonPress }
+        // Only five sounds are used: ButtonPress (the green button), MetalClick (the magnet grabs metal), EmptyHit (the
+        // magnet comes down on nothing), Correct / Wrong (the metal lifted is / is not the part needed).
+        // The other values are unused, kept so saved data keeps its numbers.
+        public enum SfxType { None, Click, MagnetDown, MetalClick, Thud, Correct, Wrong, Clang, Spare, Warning, Engine, Cheer, Repair, ButtonPress, EmptyHit }
 
         [System.Serializable]
         public class SFXData
@@ -43,9 +46,12 @@ namespace tmkoc.robotrescue
             public void Reset() { count = 0; last = -100f; }
         }
 
-        private readonly VoiceThrottle noStickThrottle = new VoiceThrottle(2, 6f);
-        private readonly VoiceThrottle emptyThrottle = new VoiceThrottle(2, 6f);
-        private readonly VoiceThrottle spareThrottle = new VoiceThrottle(3, 8f);
+        [Tooltip("Quiet time after a line ends before a feedback line may start (keeps voices from playing back to back).")]
+        [SerializeField] private float voiceGap = 1.5f;
+        private float voiceEndsAt = -100f;
+
+        private readonly VoiceThrottle noStickThrottle = new VoiceThrottle(1, 4f);
+        private readonly VoiceThrottle spareThrottle = new VoiceThrottle(1, 4f);
         private readonly VoiceThrottle notYetThrottle = new VoiceThrottle(1, 4f);
         private readonly VoiceThrottle shutterThrottle = new VoiceThrottle(2, 6f);
         private readonly VoiceThrottle reverseThrottle = new VoiceThrottle(3, 15f);
@@ -55,7 +61,7 @@ namespace tmkoc.robotrescue
 
         public void ResetThrottles()
         {
-            noStickThrottle.Reset(); emptyThrottle.Reset(); spareThrottle.Reset();
+            noStickThrottle.Reset(); spareThrottle.Reset();
             notYetThrottle.Reset(); shutterThrottle.Reset(); reverseThrottle.Reset();
         }
 
@@ -94,11 +100,17 @@ namespace tmkoc.robotrescue
             if (Loader != null) Loader.StopCommonAudioSource();
         }
 
+        // Main lines (story, level intro, correct part, outros) always play; a new line stops the one before it.
         private float Play(string key)
         {
             if (Loader == null || string.IsNullOrEmpty(key)) return -1f;
-            return Loader.PlayRuntimeAudio(key);
+            float length = Loader.PlayRuntimeAudio(key);
+            if (length > 0f) voiceEndsAt = Time.time + length;
+            return length;
         }
+
+        // Feedback lines (wrong part, nothing there, idle, ...) never cut a line, and wait for a short quiet gap after one.
+        private bool CanGiveFeedback => !IsVoicePlaying && Time.time >= voiceEndsAt + voiceGap;
 
         private float PlayRandom(string[] keys)
         {
@@ -110,8 +122,17 @@ namespace tmkoc.robotrescue
             return Play(keys[pick]);
         }
 
-        // Low-priority lines never cut a line that is already playing.
-        private float PlayIfQuiet(string[] keys) => IsVoicePlaying ? -1f : PlayRandom(keys);
+        private float Feedback(VoiceThrottle throttle, string[] keys)
+        {
+            if (!CanGiveFeedback || (throttle != null && !throttle.Due())) return -1f;
+            return PlayRandom(keys);
+        }
+
+        private float Feedback(VoiceThrottle throttle, string key)
+        {
+            if (!CanGiveFeedback || (throttle != null && !throttle.Due())) return -1f;
+            return Play(key);
+        }
 
         public float PlayIntroSlide(int slideIndex)
         {
@@ -126,26 +147,25 @@ namespace tmkoc.robotrescue
             return Play(audioMapper.levelIntros[levelIndex]);
         }
 
-        // Replay button: the level intro, or "We need the <part> now" when the repair order matters.
-        public float PlayCurrentPrompt(int levelIndex, bool ordered, PartType currentTarget)
-        {
-            if (ordered && currentTarget != PartType.None) return Play(CurrentKey(currentTarget));
-            return PlayLevelIntro(levelIndex);
-        }
-
-        public float PlayFirstStick() => Play(audioMapper.firstStick);
-        public float PlayNoStick() => noStickThrottle.Due() ? PlayRandom(audioMapper.noStick) : -1f;
-        public float PlayEmptyPickup() => emptyThrottle.Due() ? PlayIfQuiet(audioMapper.emptyPickup) : -1f;
-        public float PlaySpare() => spareThrottle.Due() ? PlayRandom(audioMapper.spare) : -1f;
+        // Wood or plastic: "that's not metal".
+        public float PlayNoStick() => Feedback(noStickThrottle, audioMapper.noStick);
+        // Metal, but not a part the truck needs.
+        public float PlaySpare() => Feedback(spareThrottle, audioMapper.spare);
+        // Correct part: always spoken (it is the main reward).
         public float PlayFitted(PartType part) => Play(FittedKey(part));
-        public float PlayNotYet(PartType currentTarget) => notYetThrottle.Due() ? Play(NotYetKey(currentTarget)) : -1f;
-        public float PlayShutterClosed() => shutterThrottle.Due() ? PlayRandom(audioMapper.shutterClosed) : -1f;
-        public float PlayReverseWarning() => reverseThrottle.Due() ? PlayIfQuiet(audioMapper.reverseWarning) : -1f;
-        public float PlayLeadHint() => Play(audioMapper.leadHint);
-        public float PlayIdle() => PlayIfQuiet(audioMapper.idle);
-        public float PlayRescue() => PlayRandom(audioMapper.rescue);
+        // Metal and needed, but not yet (ordered levels).
+        public float PlayNotYet(PartType currentTarget) => Feedback(notYetThrottle, NotYetKey(currentTarget));
+        public float PlayShutterClosed() => Feedback(shutterThrottle, audioMapper.shutterClosed);
+        public float PlayReverseWarning() => Feedback(reverseThrottle, audioMapper.reverseWarning);
+        public float PlayLeadHint() => Feedback(null, audioMapper.leadHint);
+        public float PlayIdle() => Feedback(null, audioMapper.idle);
         public float PlayLevelOutro() => PlayRandom(audioMapper.levelOutros);
-        public float PlayFinalOutro() => Play(audioMapper.outro);
+        // Ending story slide(s), after the last rescue: the caption is the same text.
+        public float PlayOutroSlide(int slideIndex)
+        {
+            if (slideIndex < 0 || slideIndex >= audioMapper.outroSlides.Length) return -1f;
+            return Play(audioMapper.outroSlides[slideIndex]);
+        }
         // Shared Playschool lines (common audio, not in this game's sheet).
         public void PlayTimeUp() { if (Loader != null) Loader.PlaytimesupAudioClip(); }
         public void PlayRetry() { if (Loader != null) Loader.PlayRetryAudioClip(); }
@@ -172,28 +192,15 @@ namespace tmkoc.robotrescue
                 default: return null;
             }
         }
-        private string CurrentKey(PartType currentTarget)
-        {
-            switch (currentTarget)
-            {
-                case PartType.Axle: return audioMapper.currentAxle;
-                case PartType.Gear: return audioMapper.currentGear;
-                case PartType.Bracket: return audioMapper.currentBracket;
-                case PartType.Bolt: return audioMapper.currentBolt;
-                default: return null;
-            }
-        }
         #endregion
     }
 
     [System.Serializable]
     public class AudioMapper
     {
-        public string[] introSlides = { "slide1", "slide2", "slide3", "slide4" };
+        public string[] introSlides = { "slide1", "slide2" };
         public string[] levelIntros = { "levelintro1", "levelintro2", "levelintro3", "levelintro4", "levelintro5" };
-        public string firstStick = "firststick";
         public string[] noStick = { "nostick1", "nostick2", "nostick3" };
-        public string[] emptyPickup = { "emptypickup1", "emptypickup2" };
         public string[] spare = { "spare1", "spare2" };
         public string fittedAxle = "fitted_axle";
         public string fittedGear = "fitted_gear";
@@ -203,16 +210,11 @@ namespace tmkoc.robotrescue
         public string notYetGear = "notyet_gear";
         public string notYetBracket = "notyet_bracket";
         public string notYetBolt = "notyet_bolt";
-        public string currentAxle = "current_axle";
-        public string currentGear = "current_gear";
-        public string currentBracket = "current_bracket";
-        public string currentBolt = "current_bolt";
         public string[] shutterClosed = { "shutterclosed1", "shutterclosed2" };
         public string[] reverseWarning = { "reverse1", "reverse2" };
         public string leadHint = "leadhint";
         public string[] idle = { "idle1", "idle2", "idle3" };
-        public string[] rescue = { "rescue1", "rescue2", "rescue3" };
         public string[] levelOutros = { "levelout1", "levelout2", "levelout3" };
-        public string outro = "finaloutro";
+        public string[] outroSlides = { "finaloutro" };
     }
 }

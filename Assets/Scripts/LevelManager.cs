@@ -83,7 +83,9 @@ namespace tmkoc.robotrescue
             SaveLevel();
             if (IsLastLevel)
             {
-                FinishGame();
+                // Everything fixed: the ending story slide (with the final outro line), then the game-end panel.
+                if (storyController != null && storyController.HasOutro) storyController.PlayOutro(FinishGame);
+                else FinishGame();
                 return;
             }
             ShowWinLosePanel(true, LoadNextLevel);

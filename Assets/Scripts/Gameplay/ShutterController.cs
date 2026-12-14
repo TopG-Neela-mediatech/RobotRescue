@@ -96,7 +96,6 @@ namespace tmkoc.robotrescue
                 SetLamp(closedColour);
                 SetTimeLeft(1f);
                 yield return door.DOFillAmount(1f, moveDuration).SetEase(Ease.OutBounce).SetLink(gameObject).WaitForCompletion();
-                GameManager.Instance.SoundManager.PlaySFX(SoundManager.SfxType.Clang);
                 yield return RunGauge(level.ShutterClosedDuration);
 
                 // Opening
