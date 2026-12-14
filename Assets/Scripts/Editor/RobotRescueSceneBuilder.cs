@@ -326,14 +326,17 @@ namespace tmkoc.robotrescue.EditorTools
             return outro;
         }
 
+        private const string Storyboard = "Assets/ImportedAssets/Assets_RobotRescue/"; // user's storyboard art
+
         private static StoryData BuildStory()
         {
             var story = CreateOrReplace<StoryData>(DataFolder + "/RobotRescueStory.asset");
             var slides = new (string fg, string caption)[]
             {
-                (Reused + "Iyer.png", "Iyer's rescue truck is broken. It needs new metal parts!"),
-                (Final + "magnet.png", "Let's use a magnet to find the metal parts and fix the truck!"),
+                (Storyboard + "Storyboard_1.png", "Iyer's rescue truck is broken. It needs new metal parts!"),
+                (Storyboard + "Storyboard_2.png", "Let's use a magnet to find the metal parts and fix the truck!"),
             };
+            foreach (var sl in slides) EnsureSprite(sl.fg);
             story.slides = new StorySlide[slides.Length];
             for (int i = 0; i < slides.Length; i++)
             {

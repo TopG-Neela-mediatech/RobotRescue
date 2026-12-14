@@ -272,7 +272,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: d2e5f447532feac49ae0cbdfdc51598e, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -786,6 +786,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorySystem.Story.StoryController
   storyData: {fileID: 11400000, guid: d9fbbb7d4a0c9ba4b9299f7be28fbe28, type: 2}
+  outroData: {fileID: 0}
   storyUI: {fileID: 7602986890361085613}
   storyAnimator: {fileID: 5160116889810398041}
 --- !u!1 &7566536766432795278

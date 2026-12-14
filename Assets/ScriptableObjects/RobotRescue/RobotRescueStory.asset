@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slides:
   - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: ec5b4a12acf266048ac9e64f37e46c06, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: c96e87c1788cc2c438dccb59020127b8, type: 3}
     captionText: Iyer's rescue truck is broken. It needs new metal parts!
     displayDuration: 4
     transitionIn: 0
@@ -22,7 +22,7 @@ MonoBehaviour:
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
   - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
-    foregroundSprite: {fileID: 21300000, guid: ede7d3396a3e58a4187d5ffb8951cd1e, type: 3}
+    foregroundSprite: {fileID: 21300000, guid: aa47feed6544ec544be5e152ebcc7bc0, type: 3}
     captionText: Let's use a magnet to find the metal parts and fix the truck!
     displayDuration: 4
     transitionIn: 0
