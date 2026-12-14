@@ -16,7 +16,7 @@ MonoBehaviour:
   requireOrder: 1
   beltMode: 1
   beltItems: 020000000400000010000000010000000b0000000300000005000000
-  beltSpeed: 85
+  beltSpeed: 105
   itemSpacing: 250
   reverses: 1
   runDuration: 7

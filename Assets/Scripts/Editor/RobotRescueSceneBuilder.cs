@@ -229,11 +229,11 @@ namespace tmkoc.robotrescue.EditorTools
                     items = new[] { PartType.Axle, PartType.BracketPlastic, PartType.Gear, PartType.Washer, PartType.Bracket, PartType.GearWood }, tolerance = 78f, focus = IntroFocus.RepairOrder,
                     time = 59f, lives = 3 }, // hard: 1 min, shown as 00:59
                 // Level 4: Find the open window - repair order through a timed shutter.
-                new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear }, ordered = true, belt = BeltMode.Moving, speed = 95f, spacing = 270f, shutter = true,
+                new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear }, ordered = true, belt = BeltMode.Moving, speed = 115f, spacing = 270f, shutter = true, // faster belt on shutter levels
                     items = new[] { PartType.Axle, PartType.BracketWood, PartType.Bracket, PartType.AxlePlastic, PartType.Gear, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Shutter,
                     time = 59f, lives = 3 }, // hard
                 // Level 5: The reversing conveyor - four parts, shutter and periodic reversal.
-                new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear, PartType.Bolt }, ordered = true, belt = BeltMode.Moving, speed = 85f, spacing = 250f, shutter = true, reverses = true,
+                new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear, PartType.Bolt }, ordered = true, belt = BeltMode.Moving, speed = 105f, spacing = 250f, shutter = true, reverses = true, // faster belt on shutter levels
                     items = new[] { PartType.Gear, PartType.Bolt, PartType.BoltWood, PartType.Axle, PartType.GearPlastic, PartType.Bracket, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Reversal,
                     time = 90f, lives = 3 }, // hard: the belt keeps changing direction, so 1:30 instead of 1:00
             };

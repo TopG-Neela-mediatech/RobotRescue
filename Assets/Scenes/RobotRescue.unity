@@ -5301,6 +5301,8 @@ MonoBehaviour:
   slatHalfSpan: 508
   slatLean: 24
   slatY: 14
+  neededEdgeMargin: 200
+  maxReverseWait: 16
   lightIdle: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   lightRunning: {r: 1, g: 0.62, b: 0.1, a: 1}
   lightWarning: {r: 1, g: 0.75, b: 0, a: 1}

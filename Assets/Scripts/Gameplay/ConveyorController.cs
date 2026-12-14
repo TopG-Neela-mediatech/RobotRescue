@@ -33,6 +33,13 @@ namespace tmkoc.robotrescue
         [SerializeField] private float slatY = 14f;
         private float slatOffset;
 
+        /// <summary>True for a part the truck can take right now (set by RescueMissionController).</summary>
+        public System.Func<PartType, bool> IsNeeded;
+        [Tooltip("Parts the truck needs start at least this far in from the belt ends.")]
+        [SerializeField] private float neededEdgeMargin = 200f;
+        [Tooltip("Reversing belt: the longest it waits for the needed part to be in view before turning around anyway.")]
+        [SerializeField] private float maxReverseWait = 16f;
+
         [Header("Colours")]
         [SerializeField] private Color lightIdle = new Color(0.45f, 0.45f, 0.45f, 1f);
         [SerializeField] private Color lightRunning = new Color(1f, 0.62f, 0.1f, 1f);
@@ -85,9 +92,11 @@ namespace tmkoc.robotrescue
 
             float visibleWidth = itemsLayer.rect.width;
             int count = data.BeltItems.Length;
+            float startShift = 0f;
             if (moving)
             {
                 loopLength = Mathf.Max(visibleWidth + 260f, count * data.ItemSpacing);
+                startShift = BestStartShift(data, visibleWidth);
             }
             for (int i = 0; i < count; i++)
             {
@@ -98,7 +107,7 @@ namespace tmkoc.robotrescue
                 if (moving)
                 {
                     // Even gaps around the whole loop, starting at the left edge of the visible belt.
-                    x = Wrap(-visibleWidth * 0.5f + 60f + i * (loopLength / count));
+                    x = Wrap(-visibleWidth * 0.5f + 60f + startShift + i * (loopLength / count));
                 }
                 else
                 {
@@ -197,6 +206,52 @@ namespace tmkoc.robotrescue
             }
         }
 
+        // Slide the whole evenly spaced layout so the parts the truck needs start well inside the belt (not at an end or in
+        // the hidden part of the loop). Ties go to the layout where the first needed part sits left of centre, so it
+        // travels across the whole belt.
+        private float BestStartShift(LevelData data, float visibleWidth)
+        {
+            int count = data.BeltItems.Length;
+            float step = loopLength / count, half = visibleWidth * 0.5f, inner = half - neededEdgeMargin;
+            var required = new List<PartType>(data.RequiredParts);
+            float bestShift = 0f, bestScore = float.MinValue;
+            for (float s = 0f; s < loopLength; s += 10f)
+            {
+                float score = 0f;
+                bool firstSeen = false;
+                for (int i = 0; i < count; i++)
+                {
+                    int r = required.IndexOf(data.BeltItems[i]);
+                    if (r < 0) continue;
+                    float x = Wrap(-half + 60f + s + i * step);
+                    // The first part needed matters most: it must start in view, left of centre (it travels across).
+                    if (Mathf.Abs(x) <= inner) score += r == 0 ? 100f : 10f;
+                    if (r == 0 && !firstSeen) { firstSeen = true; score -= Mathf.Abs(x + 150f) * 0.05f; }
+                }
+                if (score > bestScore) { bestScore = score; bestShift = s; }
+            }
+            return bestShift;
+        }
+
+        // A part the truck needs right now is in plain view (or none is on the belt, e.g. it is on the magnet).
+        private bool NeededPartInView()
+        {
+            if (IsNeeded == null) return true;
+            bool any = false;
+            foreach (BeltItem item in items)
+            {
+                if (!IsNeeded(item.Type)) continue;
+                any = true;
+                // The part has reached the middle (so after turning it rides back across the whole belt) and has enough
+                // belt ahead to stay in view through the warning and the slow-down.
+                float half = itemsLayer.rect.width * 0.5f;
+                float along = item.Rect.anchoredPosition.x * Mathf.Sign(direction); // < 0: still coming, > 0: past the middle
+                float needed = level.BeltSpeed * (level.WarningDuration + speedChangeDuration) + 60f;
+                if (along >= -100f && half - along >= needed) return true;
+            }
+            return !any;
+        }
+
         private float Wrap(float x)
         {
             if (loopLength <= 0f) return x;
@@ -212,6 +267,9 @@ namespace tmkoc.robotrescue
             while (true)
             {
                 yield return new WaitForSeconds(Mathf.Max(0.5f, level.RunDuration - level.WarningDuration));
+                // Never turn around while the part the child needs is at an end or out of sight: wait until it is in view.
+                float waited = 0f;
+                while (!NeededPartInView() && waited < maxReverseWait) { waited += Time.deltaTime; yield return null; }
                 StartWarning();
                 GameManager.Instance.SoundManager.PlayReverseWarning();
                 yield return new WaitForSeconds(level.WarningDuration);

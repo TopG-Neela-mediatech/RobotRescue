@@ -27,6 +27,8 @@ namespace tmkoc.robotrescue
             GameManager.Instance.OnLevelReset += ResetLevel;
             GameManager.Instance.OnLevelLose += OnLevelLose;
             repairManager.OnAllRepaired += OnAllRepaired;
+            // The belt asks which part the truck needs right now (so it never turns around while that part is hidden).
+            conveyor.IsNeeded = part => repairManager.Evaluate(part) == RepairManager.Outcome.Fit;
             SetupLevel();
         }
 
