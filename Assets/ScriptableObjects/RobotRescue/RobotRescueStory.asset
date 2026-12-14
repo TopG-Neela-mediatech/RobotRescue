@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RobotRescueStory
   m_EditorClassIdentifier: 
   slides:
-  - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: 279f6eda795a39f4780407137f0c745d, type: 3}
     foregroundSprite: {fileID: 21300000, guid: c96e87c1788cc2c438dccb59020127b8, type: 3}
     captionText: Iyer's rescue truck is broken. It needs new metal parts!
     displayDuration: 4
@@ -21,7 +21,7 @@ MonoBehaviour:
     transitionOut: 1
     narrationClip: {fileID: 0}
     slideEnterSFX: {fileID: 0}
-  - backgroundSprite: {fileID: 21300000, guid: d87ec338e438ff04c9f71eefdd2335ef, type: 3}
+  - backgroundSprite: {fileID: 21300000, guid: 279f6eda795a39f4780407137f0c745d, type: 3}
     foregroundSprite: {fileID: 21300000, guid: aa47feed6544ec544be5e152ebcc7bc0, type: 3}
     captionText: Let's use a magnet to find the metal parts and fix the truck!
     displayDuration: 4

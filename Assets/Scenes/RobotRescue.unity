@@ -1210,6 +1210,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1158450810288348775, guid: 92b2730463b89c54e969d8b6a5967118, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158450810288348775, guid: 92b2730463b89c54e969d8b6a5967118, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1158450810288348775, guid: 92b2730463b89c54e969d8b6a5967118, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 213.33234
+      objectReference: {fileID: 0}
+    - target: {fileID: 2077725163415447752, guid: 92b2730463b89c54e969d8b6a5967118, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2077725163415447752, guid: 92b2730463b89c54e969d8b6a5967118, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2077725163415447752, guid: 92b2730463b89c54e969d8b6a5967118, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 213.33234
+      objectReference: {fileID: 0}
     - target: {fileID: 2683178324057342331, guid: 92b2730463b89c54e969d8b6a5967118, type: 3}
       propertyPath: outroData
       value: 
