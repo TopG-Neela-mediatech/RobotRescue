@@ -240,20 +240,22 @@ finaloutro
 
 ## 5. Music and SFX (local clips, not voice)
 
-Temporary clips are in `Assets/ImportedAssets/00Sounds/`. Replace them with the suggested files.
+All clips are from `Assets/ImportedAssets/Robo Rescue SFX/`. When a sound has more than one clip, one is picked at random (never the same twice in a row).
 
-| Use | Where | Temp clip | Suggested file |
+| Use | Where | Clip | Volume |
 |---|---|---|---|
-| Background music, loop | `BGMSource` | `BGM.mp3` | `robotrescue_bgm_workshop.mp3` (light, playful workshop loop) |
+| Background music, loop | `BGMSource` | `BGM.mp3` | 0.3 (sits under the voice) |
 
 Only **5 sound effects**, so sounds never pile up on top of each other or the voice:
 
-| `SfxType` | Plays when | Temp clip | Suggested file |
+| `SfxType` | Plays when | Clip(s) | Volume |
 |---|---|---|---|
-| `ButtonPress` | The green button is pressed | `ButtonPress.wav` | `sfx_button_press.wav` |
-| `MetalClick` | The magnet grabs a metal part (never for wood / plastic) | `Click.mp3` | `sfx_magnet_grab.wav` |
-| `EmptyHit` | The magnet comes down on nothing (no voice line) | `EmptyHit.wav` | `sfx_magnet_empty_bonk.wav` |
-| `Correct` | The metal part lifted is the one the truck needs | `Correct.mp3` | `sfx_correct_chime.wav` |
-| `Wrong` | The metal part lifted is not needed, or not needed yet | `Incorrect.mp3` | `sfx_wrong_boop.wav` |
+| `ButtonPress` | The green button is pressed | `Green Button Press 02.mp3` (one sound, like a real button) | 0.8 |
+| `MetalClick` | The magnet grabs a metal part (never for wood / plastic) | `00Sounds/MagnetGrab01_trim.wav`: a copy of `Magnet Grab 01.mp3` with the silence at the start cut off and made louder (the original starts ~0.45 s late and is very quiet) | 0.9 |
+| `EmptyHit` | The magnet comes down on nothing (no voice line) | `Empty hit 02.mp3`, `Empty hit 04.mp3` | 1.0 / 0.6 |
+| `Correct` | The metal part lifted is the one the truck needs | `Correct 01.mp3`, `Correct 02.mp3`, `Correct 03.mp3` | 0.8 |
+| `Wrong` | The metal part lifted is not needed, or not needed yet | `Wrong 01.mp3`, `Wrong 02.mp3` | 0.7 (soft for kids) |
+
+Not used: `Magnet Grab 02` / `03` (almost silent), `Empty hit 01` (very faint), `Empty hit 03` (starts late), `Green Button Press 01` / `03`.
 
 Wood and plastic, the closed door, the belt turning around and the rescue have no sound effect of their own: the voice line and the visual effects cover them.

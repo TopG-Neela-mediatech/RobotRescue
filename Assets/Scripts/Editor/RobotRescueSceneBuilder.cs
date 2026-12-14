@@ -933,20 +933,27 @@ namespace tmkoc.robotrescue.EditorTools
 
             AudioSource bgm = new GameObject("BGMSource").AddComponent<AudioSource>();
             bgm.transform.SetParent(r.soundManager.transform, false);
-            bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + "BGM.mp3");
-            bgm.loop = true; bgm.playOnAwake = false; bgm.volume = 0.35f;
+            bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/ImportedAssets/Robo Rescue SFX/BGM.mp3");
+            bgm.loop = true; bgm.playOnAwake = false; bgm.volume = 0.3f; // under the voice lines
             AudioSource sfx = new GameObject("SFXSource").AddComponent<AudioSource>();
             sfx.transform.SetParent(r.soundManager.transform, false);
             sfx.playOnAwake = false;
             Bind(r.soundManager, ("bgmSource", bgm), ("sfxSource", sfx));
 
+            // The user's "Robo Rescue SFX" set. The magnet grab is a trimmed, louder copy of "Magnet Grab 01" (the
+            // original starts ~0.45 s late and is very quiet). Several entries of one type = one picked at random.
+            const string Sfx = "Assets/ImportedAssets/Robo Rescue SFX/";
             var sfxList = new (SoundManager.SfxType type, string clip, float volume)[]
             {
-                (SoundManager.SfxType.ButtonPress, "ButtonPress.wav", 1f),
-                (SoundManager.SfxType.MetalClick, "Click.mp3", 1f),
-                (SoundManager.SfxType.EmptyHit, "EmptyHit.wav", 0.8f),
-                (SoundManager.SfxType.Correct, "Correct.mp3", 1f),
-                (SoundManager.SfxType.Wrong, "Incorrect.mp3", 0.8f),
+                (SoundManager.SfxType.ButtonPress, Sfx + "Green Button Press 02.mp3", 0.8f),
+                (SoundManager.SfxType.MetalClick, Sounds + "MagnetGrab01_trim.wav", 0.9f),
+                (SoundManager.SfxType.EmptyHit, Sfx + "Empty hit 02.mp3", 1f),
+                (SoundManager.SfxType.EmptyHit, Sfx + "Empty hit 04.mp3", 0.6f),
+                (SoundManager.SfxType.Correct, Sfx + "Correct 01.mp3", 0.8f),
+                (SoundManager.SfxType.Correct, Sfx + "Correct 02.mp3", 0.8f),
+                (SoundManager.SfxType.Correct, Sfx + "Correct 03.mp3", 0.8f),
+                (SoundManager.SfxType.Wrong, Sfx + "Wrong 01.mp3", 0.7f),
+                (SoundManager.SfxType.Wrong, Sfx + "Wrong 02.mp3", 0.7f),
             };
             var so = new SerializedObject(r.soundManager);
             var arr = so.FindProperty("sfxData");
@@ -955,7 +962,7 @@ namespace tmkoc.robotrescue.EditorTools
             {
                 var e = arr.GetArrayElementAtIndex(i);
                 e.FindPropertyRelative("type").enumValueIndex = (int)sfxList[i].type;
-                e.FindPropertyRelative("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(Sounds + sfxList[i].clip);
+                e.FindPropertyRelative("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(sfxList[i].clip);
                 e.FindPropertyRelative("volume").floatValue = sfxList[i].volume;
             }
             so.ApplyModifiedPropertiesWithoutUndo();

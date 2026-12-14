@@ -3454,20 +3454,32 @@ MonoBehaviour:
   sfxSource: {fileID: 961638375}
   sfxData:
   - type: 13
-    clip: {fileID: 8300000, guid: 7a11160ce45fbac409049756106d0e2b, type: 3}
-    volume: 1
+    clip: {fileID: 8300000, guid: cfbc577b43067ec4ab831b64fe161106, type: 3}
+    volume: 0.8
   - type: 3
-    clip: {fileID: 8300000, guid: 424100fc9c63e544e9ddb07002edefbd, type: 3}
-    volume: 1
-  - type: 5
-    clip: {fileID: 8300000, guid: 347feb7c8f9b7194484ab64d9abdd8ab, type: 3}
-    volume: 1
-  - type: 6
-    clip: {fileID: 8300000, guid: e3bf59998f6b3b744a51ec57ae570cdf, type: 3}
-    volume: 0.8
+    clip: {fileID: 8300000, guid: b8236d7c0f84a9549b365799a0b44fc8, type: 3}
+    volume: 0.9
   - type: 14
-    clip: {fileID: 8300000, guid: fffc3b73922b1364884db04c3010aa0c, type: 3}
+    clip: {fileID: 8300000, guid: 3708f123aa5fa42428b5bb4524ddbdcd, type: 3}
+    volume: 1
+  - type: 14
+    clip: {fileID: 8300000, guid: 6e39480fa1613144988f8209ef57588b, type: 3}
+    volume: 0.6
+  - type: 5
+    clip: {fileID: 8300000, guid: f137a2366d4f3344d990b030a5542009, type: 3}
     volume: 0.8
+  - type: 5
+    clip: {fileID: 8300000, guid: 3ca15b2796601c84d8199dd2e789f962, type: 3}
+    volume: 0.8
+  - type: 5
+    clip: {fileID: 8300000, guid: 6513538f192a0f14eab9239f03541608, type: 3}
+    volume: 0.8
+  - type: 6
+    clip: {fileID: 8300000, guid: 53030e30eb7f3ff41b17bf3a4cb99809, type: 3}
+    volume: 0.7
+  - type: 6
+    clip: {fileID: 8300000, guid: 5856931dd751cc44c89c98117248f0a0, type: 3}
+    volume: 0.7
   voiceGap: 1.5
 --- !u!1 &932135076
 GameObject:
@@ -6418,9 +6430,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 747a3cd175a1a534cb03ddff67665f6d, type: 3}
+  m_Resource: {fileID: 8300000, guid: f6fca07a41c629940ae50b2120ed55b4, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.35
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
