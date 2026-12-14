@@ -24,7 +24,8 @@ namespace tmkoc.robotrescue.EditorTools
         // Final art (cropped copies of ImportedAssets/Assets_RobotRescue) + the rigged robot.
         private const string Final = "Assets/ImportedAssets/0GameAssets/RobotRescue/Final/";
         private const string RobotFolder = "Assets/ImportedAssets/0GameAssets/RobotRescue/Robot";
-        private const string RobotPrefab = "Assets/Scenes/Characters/Prefabs/Assets/Build_A_Bot.prefab";
+        // Train the Robo rig (same bones as Build_A_Bot). It has two colour sets; the yellow one is the "_1" sprites.
+        private const string RobotPrefab = "Assets/Scenes/Characters/Prefabs/Assets/TrainTheRobo.prefab";
         private const string RobotDanceClip = "Assets/Scenes/Characters/Animations/Assets/RobotDance1.anim";
         private const string RobotLayerName = "RobotRig";
         private const string NewUI = "Assets/ImportedAssets/NewUI/";
@@ -231,7 +232,7 @@ namespace tmkoc.robotrescue.EditorTools
                 // Level 4: Find the open window - repair order through a timed shutter.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear }, ordered = true, belt = BeltMode.Moving, speed = 115f, spacing = 270f, shutter = true, // faster belt on shutter levels
                     items = new[] { PartType.Axle, PartType.BracketWood, PartType.Bracket, PartType.AxlePlastic, PartType.Gear, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Shutter,
-                    time = 59f, lives = 3 }, // hard
+                    time = 75f, lives = 3 }, // hard: 1:15 (faster belt + shutter)
                 // Level 5: The reversing conveyor - four parts, shutter and periodic reversal.
                 new LevelSpec { required = new[] { PartType.Axle, PartType.Bracket, PartType.Gear, PartType.Bolt }, ordered = true, belt = BeltMode.Moving, speed = 105f, spacing = 250f, shutter = true, reverses = true, // faster belt on shutter levels
                     items = new[] { PartType.Gear, PartType.Bolt, PartType.BoltWood, PartType.Axle, PartType.GearPlastic, PartType.Bracket, PartType.Washer }, tolerance = 78f, focus = IntroFocus.Reversal,
@@ -476,6 +477,7 @@ namespace tmkoc.robotrescue.EditorTools
             rigRoot.position = RigOrigin;
             var bot = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(RobotPrefab), rigRoot);
             bot.transform.localPosition = Vector3.zero;
+            ShowYellowRobot(bot);
             var animator = bot.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -508,6 +510,45 @@ namespace tmkoc.robotrescue.EditorTools
             raw.texture = rt;
             raw.raycastTarget = false;
             return rect;
+        }
+
+        // Train the Robo ships a red set (Body, Head, ...) and a yellow set (Body_1, Head_1, ...): show only the yellow one.
+        private static void ShowYellowRobot(GameObject bot)
+        {
+            foreach (Transform part in bot.transform)
+                if (part.GetComponent<SpriteRenderer>() != null) part.gameObject.SetActive(part.name.EndsWith("_1"));
+        }
+
+        [MenuItem("Tools/Robot Rescue/Swap Robot Only")]
+        public static void SwapRobotOnly()
+        {
+            Transform rig = FindRoot("Others").transform.Find("RobotRig");
+            RobotCharacter oldChar = rig.GetComponentInChildren<RobotCharacter>(true);
+            var oldAnimator = oldChar.GetComponent<Animator>();
+            var bot = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(RobotPrefab), rig);
+            bot.transform.localPosition = oldChar.transform.localPosition;
+            bot.transform.SetSiblingIndex(oldChar.transform.GetSiblingIndex());
+            ShowYellowRobot(bot);
+            var animator = bot.GetComponent<Animator>();
+            animator.runtimeAnimatorController = oldAnimator.runtimeAnimatorController;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var newChar = bot.AddComponent<RobotCharacter>();
+            Bind(newChar, ("animator", animator));
+            foreach (Transform t in bot.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = oldChar.gameObject.layer;
+            // Point everything that used the old robot at the new one.
+            foreach (MonoBehaviour mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mb == null || mb == oldChar) continue;
+                var so = new SerializedObject(mb);
+                var it = so.GetIterator();
+                bool changed = false;
+                while (it.Next(true))
+                    if (it.propertyType == SerializedPropertyType.ObjectReference && it.objectReferenceValue == oldChar) { it.objectReferenceValue = newChar; changed = true; }
+                if (changed) so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            Object.DestroyImmediate(oldChar.gameObject);
+            EditorSceneManager.MarkSceneDirty(rig.gameObject.scene);
+            EditorSceneManager.SaveScene(rig.gameObject.scene);
         }
 
         private static int EnsureLayer(string name)
