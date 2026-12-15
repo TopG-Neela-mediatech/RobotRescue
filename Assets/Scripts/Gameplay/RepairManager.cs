@@ -92,6 +92,8 @@ namespace tmkoc.robotrescue
             Step slot = FindOpenSlot(item.Type);
             SoundManager sound = GameManager.Instance.SoundManager;
             sound.PlaySFX(SoundManager.SfxType.Correct);
+            // Correct part picked up: the robot smiles. For the last part it keeps smiling to the end of the level.
+            GameManager.Instance.Robot?.Smile(fittedCount + 1 >= slots.Count);
             slot.done = true;
             vehicle.HighlightNext(PartType.None); // the glow leaves while the part is in the air
 

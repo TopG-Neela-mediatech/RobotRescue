@@ -21,11 +21,13 @@ namespace tmkoc.robotrescue
 
         private Coroutine backToIdle;
         private bool locked; // won / lost: no more short reactions until the next level
+        private bool smileHeld; // the last part is in: smile until the level ends
 
         // Level start: worried until it is rescued.
         public void PlayIdle()
         {
             locked = false;
+            smileHeld = false;
             SetFace(worriedFace);
             StopBack();
             Fire(IdleHash);
@@ -36,6 +38,7 @@ namespace tmkoc.robotrescue
         {
             if (locked) return;
             StopBack();
+            SetFace(normalFace); // every celebration smiles
             Fire(DanceHash);
             if (seconds > 0f) backToIdle = StartCoroutine(BackToIdle(seconds));
             else { locked = true; SetFace(normalFace); } // rescued: level complete
@@ -52,8 +55,16 @@ namespace tmkoc.robotrescue
         {
             StopBack();
             locked = true;
+            smileHeld = false;
             SetFace(worriedFace);
             Fire(LoseHash);
+        }
+
+        // A correct part was picked up: smile. forGood (the last part): keep smiling until the level ends.
+        public void Smile(bool forGood = false)
+        {
+            if (forGood) smileHeld = true;
+            SetFace(normalFace);
         }
 
         private void SetFace(Sprite sprite)
@@ -72,7 +83,11 @@ namespace tmkoc.robotrescue
         {
             yield return new WaitForSeconds(seconds);
             backToIdle = null;
-            if (!locked) Fire(IdleHash);
+            if (!locked)
+            {
+                Fire(IdleHash);
+                if (!smileHeld) SetFace(worriedFace); // celebration over: worried again until the next part
+            }
         }
 
         private void StopBack()
