@@ -483,6 +483,7 @@ namespace tmkoc.robotrescue.EditorTools
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             r.robotChar = bot.AddComponent<RobotCharacter>();
             Bind(r.robotChar, ("animator", animator));
+            AddRobotFace(r.robotChar);
 
             var camGo = new GameObject("RobotRigCamera");
             camGo.transform.SetParent(rigRoot, false);
@@ -527,6 +528,42 @@ namespace tmkoc.robotrescue.EditorTools
                     else red.Add(part.gameObject);
                 }
             foreach (GameObject g in red) Object.DestroyImmediate(g);
+        }
+
+        private const string FaceFolder = "Assets/Scenes/Characters/Prefabs/Assets/";
+
+        // Worried / Normal face drawn on the yellow robot's screen. It sits under Face_Bone so it moves with the head.
+        private static void AddRobotFace(RobotCharacter robot)
+        {
+            Transform bot = robot.transform;
+            Transform faceBone = bot.Find("Base_Bone/Body_Bone/Face_Bone");
+            var screen = bot.Find("Screen_1").GetComponent<SpriteRenderer>();
+            Transform old = faceBone.Find("Face");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var worried = AssetDatabase.LoadAssetAtPath<Sprite>(FaceFolder + "Worried.png");
+            var normal = AssetDatabase.LoadAssetAtPath<Sprite>(FaceFolder + "Normal.png");
+
+            var go = new GameObject("Face", typeof(SpriteRenderer));
+            go.layer = bot.gameObject.layer;
+            go.transform.SetParent(faceBone, false);
+            // Screen_1 centre in bind pose, relative to the robot root (the rig may be switched off, so no live bounds).
+            go.transform.position = bot.position + new Vector3(0.06f, 15.91f, 0f);
+            go.transform.rotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one * 0.9f; // 512 px art at 100 ppu, eyes span ~4.4 units of the 5.8 screen
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = worried;
+            sr.sortingLayerID = screen.sortingLayerID;
+            sr.sortingOrder = screen.sortingOrder + 1; // over the screen, under the arms
+            Bind(robot, ("face", sr), ("worriedFace", worried), ("normalFace", normal));
+        }
+
+        [MenuItem("Tools/Robot Rescue/Add Robot Face")]
+        public static void AddRobotFaceOnly()
+        {
+            Transform rig = FindRoot("Others").transform.Find("RobotRig");
+            AddRobotFace(rig.GetComponentInChildren<RobotCharacter>(true));
+            EditorSceneManager.MarkSceneDirty(rig.gameObject.scene);
+            EditorSceneManager.SaveScene(rig.gameObject.scene);
         }
 
         // The rig is saved switched off (GameManager switches it on at runtime): 2D skinning running in the editor

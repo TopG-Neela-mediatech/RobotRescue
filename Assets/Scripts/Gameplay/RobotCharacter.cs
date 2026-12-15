@@ -9,6 +9,10 @@ namespace tmkoc.robotrescue
     public class RobotCharacter : MonoBehaviour
     {
         [SerializeField] private Animator animator;
+        [Header("Face (on the screen, follows Face_Bone)")]
+        [SerializeField] private SpriteRenderer face;
+        [SerializeField] private Sprite worriedFace; // level running: the robot is stuck
+        [SerializeField] private Sprite normalFace;  // level complete: rescued
 
         private static readonly int IdleHash = Animator.StringToHash("Idle");
         private static readonly int DanceHash = Animator.StringToHash("Dance");
@@ -18,9 +22,11 @@ namespace tmkoc.robotrescue
         private Coroutine backToIdle;
         private bool locked; // won / lost: no more short reactions until the next level
 
+        // Level start: worried until it is rescued.
         public void PlayIdle()
         {
             locked = false;
+            SetFace(worriedFace);
             StopBack();
             Fire(IdleHash);
         }
@@ -32,7 +38,7 @@ namespace tmkoc.robotrescue
             StopBack();
             Fire(DanceHash);
             if (seconds > 0f) backToIdle = StartCoroutine(BackToIdle(seconds));
-            else locked = true;
+            else { locked = true; SetFace(normalFace); } // rescued: level complete
         }
 
         public void PlaySad()
@@ -46,7 +52,13 @@ namespace tmkoc.robotrescue
         {
             StopBack();
             locked = true;
+            SetFace(worriedFace);
             Fire(LoseHash);
+        }
+
+        private void SetFace(Sprite sprite)
+        {
+            if (face != null && sprite != null) face.sprite = sprite;
         }
 
         private void Fire(int trigger)
