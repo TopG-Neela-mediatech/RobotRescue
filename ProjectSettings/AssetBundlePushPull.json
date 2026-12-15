@@ -6,11 +6,11 @@
         },
         {
             "k": "GameName",
-            "v": ""
+            "v": "robotrescue"
         },
         {
             "k": "AssetBundleFolder",
-            "v": ""
+            "v": "D:/UnityProjects/RobotRescue/AssetBundles"
         },
         {
             "k": "ToolsRoot",
@@ -319,6 +319,10 @@
         {
             "k": "ToolDest_PlayschoolFonts",
             "v": "D:/UnityProjects/TugOfWar/Assets/APIs"
+        },
+        {
+            "k": "ScriptList",
+            "v": "Assets/Scripts"
         }
     ]
 }
