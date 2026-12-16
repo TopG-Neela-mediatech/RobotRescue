@@ -39,7 +39,9 @@ namespace tmkoc.robotrescue
 
         public void Apply()
         {
-            if (!Application.isPlaying) return; // keep the authored layout in edit mode
+            // FitRect also runs in edit mode, so the Scene / Game view shows the HUD inside the selected device's safe
+            // area exactly as it looks in play. PushIn stays play-only (it would overwrite the authored position).
+            if (!Application.isPlaying && mode != Mode.FitRect) return;
             if (rt == null) rt = (RectTransform)transform;
             if (canvas == null) canvas = GetComponentInParent<Canvas>();
             lastSafe = Screen.safeArea;
@@ -51,6 +53,7 @@ namespace tmkoc.robotrescue
             {
                 var min = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
                 var max = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
+                if (rt.anchorMin == min && rt.anchorMax == max && rt.offsetMin == Vector2.zero && rt.offsetMax == Vector2.zero) return;
                 rt.anchorMin = min; rt.anchorMax = max;
                 rt.offsetMin = rt.offsetMax = Vector2.zero;
                 return;

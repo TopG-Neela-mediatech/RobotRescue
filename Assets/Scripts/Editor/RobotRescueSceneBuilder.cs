@@ -88,7 +88,8 @@ namespace tmkoc.robotrescue.EditorTools
 
         // Objects the user places by hand in the scene. A rebuild keeps their rect (anchors, pivot, position, size,
         // scale) exactly as found, so hand-tuned layout is never reset by the builder's defaults.
-        private static readonly string[] UserPlaced = { "LowerButton", "Vehicle", "RobotLedge", "Machine", "Crane" };
+        private static readonly string[] UserPlaced = { "LowerButton", "Vehicle", "RobotLedge", "Machine", "Crane",
+                                                         "PlayschoolBackButton", "TimerPill", "LivesPill" };
 
         private struct RectState { public Vector2 aMin, aMax, pivot, pos, size; public Vector3 scale; }
 
@@ -960,12 +961,61 @@ namespace tmkoc.robotrescue.EditorTools
         }
 
         private const float IconSize = 115f;
+        private const float HudInsetX = 50f, HudInsetTop = 50f; // from the screen corners
+        private const float PillPadLeft = 24f, PillPadRight = 30f, PillGap = 16f;
+        private static readonly Vector2 TimerPillSize = new Vector2(PillPadLeft + 232f + PillPadRight, IconSize);
+        private static readonly Vector2 LivesPillSize = new Vector2(PillPadLeft + 140f + PillPadRight, IconSize);
+
+        // One white pill anchored to the top-right corner of the HUD.
+        private static RectTransform HudPill(string name, Transform parent, Vector2 size, Vector2 pos)
+        {
+            Image pill = Sliced(name, parent, S(PillWide), Vector2.zero, size, 230f / IconSize);
+            RectTransform rt = pill.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = pos;
+            return rt;
+        }
+
+        // Turns the old shared, self-sizing lives+timer pill into two fixed pills, without rebuilding the scene.
+        [MenuItem("Tools/Robot Rescue/Fix HUD Layout (fixed pills)")]
+        public static void FixHudLayout()
+        {
+            GameObject canvasGo = FindRoot("MainCanvas") ?? Object.FindFirstObjectByType<Canvas>().gameObject;
+            Transform old = FindDeep(canvasGo.transform, "TimerLivesPanel");
+            if (old.GetComponent<HorizontalLayoutGroup>() == null) { Debug.Log("[RobotRescueSceneBuilder] HUD already uses fixed pills."); return; }
+            Sprite pillSprite = old.GetComponent<Image>().sprite;
+            Object.DestroyImmediate(old.GetComponent<ContentSizeFitter>());
+            Object.DestroyImmediate(old.GetComponent<HorizontalLayoutGroup>());
+            Object.DestroyImmediate(old.GetComponent<Image>());
+            Object.DestroyImmediate(old.GetComponent<CanvasRenderer>());
+            Stretch((RectTransform)old);
+
+            void MakePill(Transform t, string name, Vector2 size, Vector2 pos)
+            {
+                var rt = (RectTransform)t;
+                rt.name = name;
+                var img = t.gameObject.AddComponent<Image>();
+                img.sprite = pillSprite; img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 230f / IconSize; img.raycastTarget = false;
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
+                rt.sizeDelta = size; rt.anchoredPosition = pos;
+                var icon = (RectTransform)t.GetChild(0); icon.anchoredPosition = new Vector2(PillPadLeft, 0f);
+                var text = (RectTransform)t.GetChild(1); text.anchoredPosition = new Vector2(-PillPadRight, 2f);
+            }
+            Transform timer = old.Find("Timer"), lives = old.Find("Lives");
+            MakePill(timer, "TimerPill", TimerPillSize, new Vector2(-40f, -30f));
+            MakePill(lives, "LivesPill", LivesPillSize, new Vector2(-40f - TimerPillSize.x - PillGap, -30f));
+            timer.GetComponentInChildren<TMPro.TMP_Text>(true).text = "00:30"; // what Level 1 shows at the start
+            lives.GetComponentInChildren<TMPro.TMP_Text>(true).text = "3";
+            EditorSceneManager.MarkSceneDirty(canvasGo.scene);
+            EditorSceneManager.SaveScene(canvasGo.scene);
+        }
 
         private static void BuildHud(Transform canvas, Transform backButton, Refs r)
         {
             // HUD lives inside the safe area so notches / punch holes never cover a button.
+            // Full-screen HUD (no safe-area fitting): icons sit at fixed offsets from the screen corners, matching the
+            // approved runtime screenshot, and never move at runtime. The corners stay clear of side notches.
             r.hud = Stretch(Node("HUD", canvas));
-            r.hud.gameObject.AddComponent<SafeAreaFitter>();
 
             // Back (top-left), 115 with the sprite's aspect.
             backButton.SetParent(r.hud, false);
@@ -974,36 +1024,28 @@ namespace tmkoc.robotrescue.EditorTools
             backImg.sprite = S(NewUI + "BackButton.png");
             backImg.preserveAspect = true;
             var backRt = (RectTransform)backButton;
-            Corner(backRt, new Vector2(0f, 1f), new Vector2(40f, -30f));
+            Corner(backRt, new Vector2(0f, 1f), new Vector2(HudInsetX, -HudInsetTop));
             backRt.sizeDelta = Fit(backImg.sprite, new Vector2(IconSize, IconSize));
             r.backButton = backButton.GetComponent<Button>();
 
-            // Lives + timer share one white NewUI pill in the top-right (CountWithMe / Pattern Matching layout),
-            // heart on the left of the timer. The pill hugs whichever groups are shown (tutorial level: timer only).
-            Image panel = Sliced("TimerLivesPanel", r.hud, S(PillWide), Vector2.zero, new Vector2(446, IconSize), 230f / IconSize);
-            Corner(panel.rectTransform, new Vector2(1f, 1f), new Vector2(-40f, -30f));
-            var row = panel.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(24, 30, 0, 0);
-            row.spacing = 26;
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = row.childControlHeight = false;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
-            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            r.timerLivesPanel = panel.gameObject;
+            // Lives and timer are two separate white NewUI pills in the top-right, each placed by its own rect: no layout
+            // group or size fitter, so nothing moves or resizes at runtime. Level 1 has no lives: its pill is just
+            // hidden and the timer stays put. Move / resize them freely in the scene (a rebuild keeps their rects).
+            var group = Stretch(Node("TimerLivesPanel", r.hud));
+            r.timerLivesPanel = group.gameObject;
 
-            RectTransform lives = Node("Lives", panel.rectTransform, Vector2.zero, new Vector2(140, IconSize));
-            Image heart = Img("Heart", lives, S(NewUI + "lifebutton.png"), Vector2.zero, new Vector2(80, 80));
-            Corner(heart.rectTransform, new Vector2(0f, 0.5f), Vector2.zero);
-            r.livesText = Txt("Text", lives, "3", Vector2.zero, new Vector2(52, 90), 56, Ink);
-            Corner(r.livesText.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 2f));
-            r.livesPill = lives;
-
-            RectTransform timer = Node("Timer", panel.rectTransform, Vector2.zero, new Vector2(232, IconSize));
+            RectTransform timer = HudPill("TimerPill", group, TimerPillSize, new Vector2(-HudInsetX, -HudInsetTop));
             Image watch = Img("Stopwatch", timer, S(NewUI + "timerbutton.png"), Vector2.zero, new Vector2(80, 80));
-            Corner(watch.rectTransform, new Vector2(0f, 0.5f), Vector2.zero);
-            r.timerText = Txt("Text", timer, "00:59", Vector2.zero, new Vector2(144, 90), 54, Ink);
-            Corner(r.timerText.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 2f));
+            Corner(watch.rectTransform, new Vector2(0f, 0.5f), new Vector2(PillPadLeft, 0f));
+            r.timerText = Txt("Text", timer, "00:30", Vector2.zero, new Vector2(144, 90), 54, Ink);
+            Corner(r.timerText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-PillPadRight, 2f));
+
+            RectTransform lives = HudPill("LivesPill", group, LivesPillSize, new Vector2(-HudInsetX - TimerPillSize.x - PillGap, -HudInsetTop));
+            Image heart = Img("Heart", lives, S(NewUI + "lifebutton.png"), Vector2.zero, new Vector2(80, 80));
+            Corner(heart.rectTransform, new Vector2(0f, 0.5f), new Vector2(PillPadLeft, 0f));
+            r.livesText = Txt("Text", lives, "3", Vector2.zero, new Vector2(52, 90), 56, Ink);
+            Corner(r.livesText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-PillPadRight, 2f));
+            r.livesPill = lives;
             // No hint button: the idle tutorial (hand demo after ~10 s without a touch) is the help.
         }
 
